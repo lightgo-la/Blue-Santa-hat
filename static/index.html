@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blue Santa hat · hack-mas 2026 &amp; 2027 Project Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M9 34C12.5 17.5 22 9.5 34.5 11.5C39.5 12.3 42.5 16.5 41.2 21C36.2 18 32 22 33 34H9Z' fill='%2338bdf8'/%3E%3Crect x='6.5' y='31.5' width='29.5' height='8.5' rx='4.25' fill='%23f8fafc'/%3E%3Ccircle cx='40.8' cy='21.5' r='4.6' fill='%23f8fafc'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="agent-open">
+  <!-- Ambient Arctic Aurora, Subtle Film Grain & Snowfall Canvas -->
+  <div class="aurora-bg" aria-hidden="true">
+    <div class="aurora-orb orb-1"></div>
+    <div class="aurora-orb orb-2"></div>
+    <div class="aurora-orb orb-3"></div>
+    <div class="aurora-grid"></div>
+  </div>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <div class="studio-layout" id="studio-layout">
+    <!-- MAIN WORKSPACE -->
+    <div class="app-shell">
+      <!-- Slim Sticky Command Header -->
+      <header class="topbar glass-surface">
+        <div class="topbar-left">
+          <div class="brand">
+            <div class="brand-logo" aria-hidden="true">
+              <svg viewBox="0 0 48 48" width="32" height="32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M9 34C12.5 17.5 22 9.5 34.5 11.5C39.5 12.3 42.5 16.5 41.2 21C36.2 18 32 22 33 34H9Z" fill="url(#hatGrad)" stroke="#bae6fd" stroke-width="1.6" stroke-linejoin="round"/>
+                <rect x="6.5" y="31.5" width="29.5" height="8.5" rx="4.25" fill="#f8fafc"/>
+                <circle cx="40.8" cy="21.5" r="4.6" fill="#f8fafc"/>
+                <circle cx="20.5" cy="21.5" r="1.4" fill="#e0f2fe"/>
+                <circle cx="27" cy="17.5" r="1.1" fill="#e0f2fe" opacity="0.85"/>
+                <defs>
+                  <linearGradient id="hatGrad" x1="9" y1="11" x2="36" y2="35" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#bae6fd"/>
+                    <stop offset="0.5" stop-color="#38bdf8"/>
+                    <stop offset="1" stop-color="#0284c7"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <div class="brand-text">
+              <div class="brand-title">
+                <h1>Blue Santa hat</h1>
+                <span class="year-pill">2026–2027</span>
+                <span class="hackmas-pill" title="Built for hack-mas 2026 (Dec 30–31, 2026) · Hosted by jsmyn.labs on Devfolio">hack-mas</span>
+              </div>
+              <p class="brand-subtitle">Code. Create. Celebrate. · Devfolio</p>
+            </div>
+          </div>
+
+          <!-- Integrated Segmented Navigation -->
+          <nav class="main-nav" role="tablist" aria-label="Primary Workspace Views">
+            <button class="nav-tab active" data-view="projects" role="tab" aria-selected="true" title="Shortcut: 1">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+              <span>Projects</span>
+              <span class="tab-badge" id="tab-badge-projects">0</span>
+            </button>
+            <button class="nav-tab" data-view="calendar" role="tab" aria-selected="false" title="Shortcut: 2">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2.5"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+              <span>Calendar</span>
+            </button>
+            <button class="nav-tab" data-view="roadmap" role="tab" aria-selected="false" title="Shortcut: 3">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h10M3 12h16M3 18h7"/><circle cx="17" cy="6" r="2"/><circle cx="14" cy="18" r="2"/></svg>
+              <span>Roadmap &amp; Goals</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- Streamlined 3-Control Right Cluster -->
+        <div class="topbar-actions">
+          <!-- Primary Create Dropdown -->
+          <div class="menu-anchor" id="create-menu-anchor">
+            <button class="btn btn-primary btn-sm" id="btn-create-menu" aria-haspopup="menu" aria-expanded="false">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              <span>Create</span>
+              <svg class="ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="dropdown-menu glass-surface hidden" id="create-dropdown" role="menu">
+              <button class="dropdown-item" id="btn-new-project" role="menuitem">
+                <span class="di-icon icon-ice"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg></span>
+                <span class="di-text"><strong>New Project</strong><small>Dates, code badge &amp; theme color</small></span>
+              </button>
+              <button class="dropdown-item" id="btn-new-plan" role="menuitem">
+                <span class="di-icon icon-amber"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+                <span class="di-text"><strong>New Task · Milestone</strong><small>Single or recurring schedule (Shortcut N)</small></span>
+              </button>
+              <button class="dropdown-item" id="btn-new-goal" role="menuitem">
+                <span class="di-icon icon-indigo"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></span>
+                <span class="di-text"><strong>New Goal</strong><small>Track Q1–Q4 &amp; annual KPI progress</small></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Blue Hat Agent Dock Toggle -->
+          <button class="btn btn-agent btn-sm" id="btn-toggle-agent" title="Toggle Blue Hat Agent (Ctrl+/)">
+            <span class="agent-live-dot"></span>
+            <span>Blue Hat</span>
+          </button>
+
+          <!-- Workspace Utilities Popover -->
+          <div class="menu-anchor" id="util-menu-anchor">
+            <button class="btn btn-ghost btn-icon-only" id="btn-util-menu" title="Preferences · Backup · Shortcuts" aria-haspopup="menu" aria-expanded="false" aria-label="Workspace Menu">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="19" cy="12" r="1.4" fill="currentColor"/></svg>
+            </button>
+            <div class="dropdown-menu dropdown-menu-right glass-surface hidden" id="util-dropdown" role="menu">
+              <div class="dropdown-section-label">Appearance</div>
+              <button class="dropdown-item" id="btn-toggle-snow" role="menuitem">
+                <span class="di-icon icon-ice"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93 4.93 19.07"/></svg></span>
+                <span class="di-text"><strong>Winter Snowfall</strong><small id="snow-state-label">On</small></span>
+              </button>
+              <button class="dropdown-item" id="btn-toggle-density" role="menuitem">
+                <span class="di-icon icon-indigo"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>
+                <span class="di-text"><strong>Layout Density</strong><small id="density-state-label">Standard</small></span>
+              </button>
+              <div class="dropdown-divider"></div>
+              <div class="dropdown-section-label">Export · Backup</div>
+              <button class="dropdown-item" id="btn-export-ics" role="menuitem">
+                <span class="di-icon icon-emerald"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M12 14v5M9.5 16.5 12 19l2.5-2.5"/></svg></span>
+                <span class="di-text"><strong>Export .ics Calendar</strong><small>Google · Apple · Outlook compatible</small></span>
+              </button>
+              <button class="dropdown-item" id="btn-export-json" role="menuitem">
+                <span class="di-icon icon-ice"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></span>
+                <span class="di-text"><strong>JSON Full Backup</strong><small>Projects, tasks, goals &amp; chat snapshot</small></span>
+              </button>
+              <button class="dropdown-item" id="btn-import-json" role="menuitem">
+                <span class="di-icon icon-amber"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg></span>
+                <span class="di-text"><strong>Restore JSON Backup</strong><small>Import saved workspace snapshot</small></span>
+              </button>
+              <input type="file" id="import-json-input" accept="application/json,.json" class="hidden" />
+              <div class="dropdown-divider"></div>
+              <button class="dropdown-item" id="btn-open-shortcuts" role="menuitem">
+                <span class="di-icon icon-ice"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg></span>
+                <span class="di-text"><strong>Keyboard Shortcuts</strong><small>Quick navigation guide (?)</small></span>
+              </button>
+              <button class="dropdown-item danger hidden" id="btn-lock-app" role="menuitem">
+                <span class="di-icon icon-rose"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+                <span class="di-text"><strong>Lock Workspace</strong><small>Sign out session</small></span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- COMPACT SPOTLIGHT BLUE HAT COMMAND STRIP -->
+      <section class="hero-command glass-surface" aria-label="Blue Hat Natural Language Command Bar">
+        <form id="hero-agent-form" class="hero-prompt-form">
+          <div class="hero-input-wrap">
+            <span class="prompt-spark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/></svg>
+            </span>
+            <textarea
+              id="hero-prompt-input"
+              rows="1"
+              autocomplete="off"
+              aria-label="Blue Hat natural language command"
+              placeholder="Command Blue Hat in plain English · e.g. Add milestone Devfolio Pitch for HACK on Dec 31, 2026"
+            ></textarea>
+            <span class="hero-context-pill" id="hero-context-pill">2026-12-31</span>
+            <kbd class="kbd-hint">Ctrl+K</kbd>
+          </div>
+          <button type="button" class="btn btn-ghost btn-icon-only hidden" id="hero-voice-btn" title="Voice input" aria-label="Voice input">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg>
+          </button>
+          <button type="submit" class="btn btn-primary btn-sm" id="hero-submit-btn">Run</button>
+        </form>
+        <div class="quick-prompts-row" id="hero-quick-prompts">
+          <span class="quick-label">Quick Try</span>
+          <button type="button" class="quick-chip" data-prompt="Add milestone Final Review for BSH on March 20">Add 3/20 Milestone</button>
+          <button type="button" class="quick-chip" data-prompt="Add weekly standup 4 times for BSH starting Jan 5">Weekly x4 Recurrence</button>
+          <button type="button" class="quick-chip" data-prompt="Push all March plans back 1 week">Shift March +1w</button>
+          <button type="button" class="quick-chip" data-prompt="Recommend free weekdays in February">Free Weekdays (Feb)</button>
+          <button type="button" class="quick-chip" data-prompt="Search: Demo">Search Plans</button>
+          <button type="button" class="quick-chip" data-prompt="Briefing on all projects">Project Briefing</button>
+        </div>
+      </section>
+
+      <!-- UNIFIED TELEMETRY STRIP -->
+      <section class="telemetry-strip glass-surface" aria-label="2026-2027 Workspace Summary">
+        <div class="telemetry-cell">
+          <div class="telemetry-head">
+            <span class="telemetry-label">Active Projects</span>
+            <span class="telemetry-dot dot-ice"></span>
+          </div>
+          <div class="telemetry-main">
+            <strong class="telemetry-value" id="kpi-projects">0 / 0</strong>
+            <span class="telemetry-sub" id="kpi-projects-sub">0 completed</span>
+          </div>
+          <div class="micro-bar"><span id="kpi-bar-projects" style="width:0%"></span></div>
+        </div>
+
+        <div class="telemetry-cell">
+          <div class="telemetry-head">
+            <span class="telemetry-label">Key Milestones</span>
+            <span class="telemetry-dot dot-amber"></span>
+          </div>
+          <div class="telemetry-main">
+            <strong class="telemetry-value" id="kpi-milestones">0 / 0</strong>
+            <span class="telemetry-sub" id="kpi-milestones-sub">0% achieved</span>
+          </div>
+          <div class="micro-bar bar-amber"><span id="kpi-bar-milestones" style="width:0%"></span></div>
+        </div>
+
+        <div class="telemetry-cell">
+          <div class="telemetry-head">
+            <span class="telemetry-label">Task Completion</span>
+            <span class="telemetry-dot dot-emerald"></span>
+          </div>
+          <div class="telemetry-main">
+            <strong class="telemetry-value" id="kpi-plans">0%</strong>
+            <span class="telemetry-sub" id="kpi-plans-sub">0 done · 0 active · 0 planned</span>
+          </div>
+          <div class="micro-bar bar-emerald"><span id="kpi-bar-plans" style="width:0%"></span></div>
+        </div>
+
+        <div class="telemetry-cell">
+          <div class="telemetry-head">
+            <span class="telemetry-label">Annual &amp; Q Goals</span>
+            <span class="telemetry-dot dot-indigo"></span>
+          </div>
+          <div class="telemetry-main">
+            <strong class="telemetry-value" id="kpi-goals">0%</strong>
+            <span class="telemetry-sub" id="kpi-goals-sub">0 goals tracked</span>
+          </div>
+          <div class="micro-bar bar-indigo"><span id="kpi-bar-goals" style="width:0%"></span></div>
+        </div>
+      </section>
+
+      <!-- VIEW 1: PROJECT HUB -->
+      <main id="view-projects" class="view-section active">
+        <section class="panel glass-surface">
+          <div class="panel-header">
+            <div>
+              <h2>Project Portfolio</h2>
+              <p class="panel-desc">Select a project card to manage its Kanban board, key milestones, and linked goals below.</p>
+            </div>
+            <div class="filter-pills" id="project-status-filter">
+              <button class="pill active" data-status="ALL">All</button>
+              <button class="pill" data-status="Active">Active</button>
+              <button class="pill" data-status="Planning">Planning</button>
+              <button class="pill" data-status="OnHold">On Hold</button>
+              <button class="pill" data-status="Completed">Completed</button>
+            </div>
+          </div>
+          <div class="project-cards-grid" id="project-cards-grid"></div>
+        </section>
+
+        <!-- Selected Project Workspace -->
+        <section class="panel glass-surface project-workspace" id="project-workspace">
+          <div class="workspace-empty" id="workspace-empty">
+            <p>Select a project above or create a new project to get started.</p>
+          </div>
+          <div class="workspace-content hidden" id="workspace-content">
+            <div class="workspace-header">
+              <div class="workspace-title-group">
+                <span class="project-color-dot" id="ws-color-dot"></span>
+                <div>
+                  <div class="workspace-title-row">
+                    <span class="code-chip" id="ws-code"></span>
+                    <h2 id="ws-name"></h2>
+                    <span class="status-badge" id="ws-status"></span>
+                  </div>
+                  <p class="workspace-desc" id="ws-description"></p>
+                  <div class="workspace-meta" id="ws-meta"></div>
+                </div>
+              </div>
+              <div class="workspace-actions">
+                <button class="btn btn-agent btn-sm" id="ws-ask-agent">Blue Hat Brief</button>
+                <button class="btn btn-primary btn-sm" id="ws-add-task">+ Add Task</button>
+                <button class="btn btn-secondary btn-sm" id="ws-open-calendar">Calendar Filter</button>
+                <button class="btn btn-ghost btn-sm" id="ws-edit-project">Edit</button>
+                <button class="btn btn-danger-ghost btn-sm" id="ws-delete-project">Delete</button>
+              </div>
+            </div>
+
+            <div class="workspace-progress-bar-wrap">
+              <div class="progress-label-row">
+                <span>Project Task Progress</span>
+                <strong id="ws-progress-text">0%</strong>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="ws-progress-fill" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <!-- Kanban Board with Inline Search & Fast Task Entry -->
+            <div class="kanban-section">
+              <div class="sub-header">
+                <div class="sub-title-group">
+                  <h3>Task Kanban Board</h3>
+                  <span class="hint-text">Drag and drop cards across columns to update status</span>
+                </div>
+                <div class="inline-search-wrap">
+                  <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                  <input type="text" id="kanban-filter-input" placeholder="Filter tasks..." autocomplete="off" />
+                </div>
+              </div>
+              <div class="kanban-grid">
+                <div class="kanban-col" data-drop-status="Planned">
+                  <div class="kanban-col-head">
+                    <span class="col-dot planned"></span>
+                    <span>Planned</span>
+                    <span class="col-count" id="kb-count-planned">0</span>
+                  </div>
+                  <form class="inline-quick-add" id="kanban-quick-add-form">
+                    <input type="text" id="kanban-quick-input" placeholder="+ Quick task &amp; press Enter..." autocomplete="off" />
+                  </form>
+                  <div class="kanban-list" id="kb-planned"></div>
+                </div>
+                <div class="kanban-col" data-drop-status="InProgress">
+                  <div class="kanban-col-head">
+                    <span class="col-dot inprogress"></span>
+                    <span>In Progress</span>
+                    <span class="col-count" id="kb-count-inprogress">0</span>
+                  </div>
+                  <div class="kanban-list" id="kb-inprogress"></div>
+                </div>
+                <div class="kanban-col" data-drop-status="Done">
+                  <div class="kanban-col-head">
+                    <span class="col-dot done"></span>
+                    <span>Done</span>
+                    <span class="col-count" id="kb-count-done">0</span>
+                  </div>
+                  <div class="kanban-list" id="kb-done"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Milestones + Linked Goals -->
+            <div class="workspace-bottom-grid">
+              <div class="sub-panel">
+                <div class="sub-header">
+                  <h3>★ Key Milestone Timeline</h3>
+                  <button class="btn btn-ghost btn-xs" id="ws-add-milestone">+ Milestone</button>
+                </div>
+                <div class="milestone-list" id="ws-milestones"></div>
+              </div>
+              <div class="sub-panel">
+                <div class="sub-header">
+                  <h3>Linked Quarterly Goals</h3>
+                  <button class="btn btn-ghost btn-xs" id="ws-add-goal">+ Link Goal</button>
+                </div>
+                <div class="linked-goals-list" id="ws-goals"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- VIEW 2: CALENDAR -->
+      <main id="view-calendar" class="view-section">
+        <section class="panel glass-surface calendar-toolbar-panel">
+          <div class="calendar-filter-row">
+            <div class="project-filter-chips" id="cal-project-filters"></div>
+            <label class="toggle-chip">
+              <input type="checkbox" id="cal-milestone-only" />
+              <span>★ Milestones Only</span>
+            </label>
+          </div>
+          <div class="month-strip" id="month-strip"></div>
+        </section>
+
+        <div class="calendar-layout">
+          <!-- Monthly Calendar Grid -->
+          <section class="panel glass-surface calendar-panel">
+            <div class="calendar-header">
+              <button class="btn btn-ghost btn-sm" id="cal-prev-month" title="Previous Month (←)">
+                <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+                <span>Prev</span>
+              </button>
+              <div class="calendar-title-wrap">
+                <h2 id="cal-month-title">December 2026</h2>
+                <span class="calendar-meta-pill" id="cal-month-summary">0 tasks</span>
+              </div>
+              <button class="btn btn-ghost btn-sm" id="cal-next-month" title="Next Month (→)">
+                <span>Next</span>
+                <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+            </div>
+
+            <!-- Monthly Plan Achievement Strip -->
+            <div class="cal-achievement-strip" id="cal-achievement-strip">
+              <div class="cal-ach-top">
+                <span id="cal-ach-label">Monthly Achievement</span>
+                <div class="cal-ach-stats">
+                  <strong id="cal-ach-pct">0%</strong>
+                  <span id="cal-ach-counts">Tasks 0/0 · ★ Milestones 0/0</span>
+                </div>
+              </div>
+              <div class="progress-track" style="margin-top:5px">
+                <div class="progress-fill ach-emerald-fill" id="cal-ach-fill" style="width:0%"></div>
+              </div>
+            </div>
+
+            <div class="weekday-header">
+              <div class="sun">Sun</div>
+              <div>Mon</div>
+              <div>Tue</div>
+              <div>Wed</div>
+              <div>Thu</div>
+              <div>Fri</div>
+              <div class="sat">Sat</div>
+            </div>
+            <div class="calendar-grid" id="calendar-grid"></div>
+            <div class="cal-mobile-summary" id="cal-mobile-summary">
+              <div class="cal-mobile-summary-info">
+                <strong id="cal-mobile-date">2026-12-31</strong>
+                <span id="cal-mobile-meta">0 tasks</span>
+              </div>
+              <div class="cal-mobile-summary-actions">
+                <button type="button" class="btn btn-ghost btn-xs" id="cal-mobile-jump-btn">Day List ↓</button>
+                <button type="button" class="btn btn-primary btn-xs" id="cal-mobile-add-btn">+ Add</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Daily Side Panel -->
+          <aside class="panel glass-surface day-panel" id="day-panel">
+            <div class="day-panel-header">
+              <div>
+                <span class="day-panel-kicker">Selected Date</span>
+                <h3 id="day-panel-date">2026-12-31</h3>
+                <div class="day-panel-holiday" id="day-panel-holiday"></div>
+              </div>
+              <button class="btn btn-primary btn-sm" id="day-add-plan">+ Add</button>
+            </div>
+
+            <div class="day-quick-assist">
+              <button class="mini-btn accent" id="day-ask-free">Free Weekdays</button>
+              <button class="mini-btn" id="day-ask-holidays">Month Holidays</button>
+            </div>
+
+            <div class="day-deadlines" id="day-deadlines"></div>
+            <div class="day-plan-list" id="day-plan-list"></div>
+          </aside>
+        </div>
+      </main>
+
+      <!-- VIEW 3: ROADMAP & ANNUAL GOALS -->
+      <main id="view-roadmap" class="view-section">
+        <section class="panel glass-surface">
+          <div class="panel-header">
+            <div>
+              <h2>hack-mas '26 → 2027 Annual Roadmap</h2>
+              <p class="panel-desc">Track project timelines from the Dec 30–31 hack-mas sprint across Q1–Q4 2027, completion bars, and ◆ milestones.</p>
+            </div>
+            <button class="btn btn-primary btn-sm" id="roadmap-new-project">+ New Project</button>
+          </div>
+          <div class="roadmap-container" id="roadmap-container"></div>
+        </section>
+
+        <!-- Dedicated Milestone Achievement Tracker -->
+        <section class="panel glass-surface" id="milestone-tracker-panel">
+          <div class="panel-header">
+            <div>
+              <h2>★ Key Milestone Achievement Tracker</h2>
+              <p class="panel-desc" id="ms-tracker-summary">Monitor milestone completion across every project and mark milestones done in one click.</p>
+            </div>
+            <div class="filter-pills" id="ms-tracker-filter">
+              <button class="pill active" data-ms-filter="ALL">All</button>
+              <button class="pill" data-ms-filter="Done">Completed</button>
+              <button class="pill" data-ms-filter="Remaining">Remaining</button>
+            </div>
+          </div>
+          <div class="progress-track" style="margin-top:0;margin-bottom:14px">
+            <div class="progress-fill ach-emerald-fill" id="ms-tracker-fill" style="width:0%"></div>
+          </div>
+          <div class="ms-tracker-grid" id="ms-tracker-grid"></div>
+        </section>
+
+        <section class="panel glass-surface">
+          <div class="panel-header">
+            <div>
+              <h2>Annual &amp; Quarterly Goals Dashboard</h2>
+              <p class="panel-desc">Drag sliders or ask Blue Hat to update progress — saved instantly to SQLite.</p>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="goals-new-btn">+ New Goal</button>
+          </div>
+          <div class="goals-grid" id="goals-grid"></div>
+        </section>
+      </main>
+
+      <footer class="hackmas-footer glass-surface">
+        <span>Built for <strong>hack-mas 2026</strong> (Dec 30–31, 2026) · Presented by <strong>jsmyn.labs</strong></span>
+        <div class="hackmas-footer-tags">
+          <span class="hackmas-footer-tag">Devfolio Submission</span>
+          <span class="hackmas-footer-tag">Rust Axum + SQLite</span>
+          <span class="hackmas-footer-tag">Code. Create. Celebrate.</span>
+        </div>
+      </footer>
+    </div>
+
+    <!-- RESPONSIVE BLUE HAT AGENT DOCK / DRAWER / SHEET -->
+    <div class="agent-backdrop" id="agent-backdrop"></div>
+    <aside class="agent-panel glass-surface" id="agent-panel" aria-label="Blue Hat Agent Assistant">
+      <div class="agent-sheet-handle" aria-hidden="true"><span></span></div>
+      <div class="agent-header">
+        <div class="agent-identity">
+          <div class="agent-avatar" aria-hidden="true">
+            <svg viewBox="0 0 48 48" width="26" height="26" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M9 34C12.5 17.5 22 9.5 34.5 11.5C39.5 12.3 42.5 16.5 41.2 21C36.2 18 32 22 33 34H9Z" fill="url(#agentHat)" stroke="#e0f2fe" stroke-width="1.8" stroke-linejoin="round"/>
+              <rect x="6.5" y="31.5" width="29.5" height="8.5" rx="4.25" fill="#f8fafc"/>
+              <circle cx="40.8" cy="21.5" r="4.6" fill="#f8fafc"/>
+              <defs>
+                <linearGradient id="agentHat" x1="9" y1="11" x2="36" y2="35" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#bae6fd"/>
+                  <stop offset="1" stop-color="#0284c7"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="agent-identity-text">
+            <div class="agent-name-row">
+              <h2>Blue Hat Agent</h2>
+              <span class="agent-status-chip" id="agent-engine-badge">LOCAL</span>
+            </div>
+            <p class="agent-sub" id="agent-context-label">Natural language calendar &amp; project assistant</p>
+          </div>
+        </div>
+        <div class="agent-header-btns">
+          <button class="icon-btn" id="agent-clear-btn" title="Clear chat history" aria-label="Clear history">
+            <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          </button>
+          <button class="icon-btn" id="agent-close-btn" title="Close agent (Ctrl+/)" aria-label="Close">
+            <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="agent-messages" id="agent-messages" role="log" aria-live="polite"></div>
+
+      <div class="agent-composer-wrap">
+        <div class="agent-suggestions" id="agent-suggestions"></div>
+        <form id="agent-chat-form" class="agent-composer">
+          <textarea
+            id="agent-input"
+            rows="1"
+            autocomplete="off"
+            aria-label="Ask Blue Hat Assistant"
+            placeholder="Ask Blue Hat to schedule, search, shift, or brief..."
+          ></textarea>
+          <button type="button" class="icon-btn hidden" id="agent-voice-btn" title="Voice input" aria-label="Voice input">
+            <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg>
+          </button>
+          <button type="submit" class="btn btn-primary btn-sm" id="agent-send-btn">Send</button>
+        </form>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Mobile Bottom Navigation Bar (< 768px) -->
+  <nav class="mobile-bottom-nav glass-surface" aria-label="Mobile Navigation">
+    <button class="mobile-nav-btn active" data-view="projects">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span>Projects</span>
+    </button>
+    <button class="mobile-nav-btn" data-view="calendar">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2.5"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      <span>Calendar</span>
+    </button>
+    <button class="mobile-nav-btn" data-view="roadmap">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h10M3 12h16M3 18h7"/><circle cx="17" cy="6" r="2"/><circle cx="14" cy="18" r="2"/></svg>
+      <span>Roadmap</span>
+    </button>
+    <button class="mobile-nav-btn accent" id="mobile-open-agent">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/></svg>
+      <span>Blue Hat</span>
+    </button>
+  </nav>
+
+  <!-- Floating Desktop/Tablet Collapsed Blue Hat FAB -->
+  <button class="agent-fab" id="agent-fab" aria-label="Open Blue Hat Agent">
+    <svg viewBox="0 0 48 48" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M9 34C12.5 17.5 22 9.5 34.5 11.5C39.5 12.3 42.5 16.5 41.2 21C36.2 18 32 22 33 34H9Z" fill="#041322" stroke="#f8fafc" stroke-width="2"/>
+      <rect x="6.5" y="31.5" width="29.5" height="8.5" rx="4.25" fill="#f8fafc"/>
+      <circle cx="40.8" cy="21.5" r="4.6" fill="#f8fafc"/>
+    </svg>
+    <span>Blue Hat</span>
+  </button>
+
+  <!-- MODAL: Project -->
+  <div class="modal-backdrop hidden" id="modal-project" role="dialog" aria-modal="true" aria-labelledby="modal-project-title">
+    <div class="modal-card glass-surface">
+      <div class="modal-head">
+        <h3 id="modal-project-title">Create New Project</h3>
+        <button class="icon-close" data-close="modal-project" aria-label="Close">×</button>
+      </div>
+      <form id="form-project" class="modal-form">
+        <input type="hidden" id="proj-id" />
+        <div class="form-row-2">
+          <label>
+            <span>Project Name *</span>
+            <input type="text" id="proj-name" required maxlength="120" placeholder="e.g., hack-mas 2026 Sprint" />
+          </label>
+          <label>
+            <span>Short Code (Badge) *</span>
+            <input type="text" id="proj-code" maxlength="8" required placeholder="e.g., HACK" />
+          </label>
+        </div>
+        <div class="form-row-2">
+          <label>
+            <span>Status</span>
+            <select id="proj-status">
+              <option value="Active">Active</option>
+              <option value="Planning">Planning</option>
+              <option value="OnHold">On Hold</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </label>
+          <label>
+            <span>Theme Color</span>
+            <div class="color-picker-row">
+              <input type="color" id="proj-color" value="#38bdf8" />
+              <div class="color-swatches" id="proj-color-swatches">
+                <button type="button" data-color="#38bdf8" style="background:#38bdf8" aria-label="Ice Blue"></button>
+                <button type="button" data-color="#818cf8" style="background:#818cf8" aria-label="Indigo"></button>
+                <button type="button" data-color="#34d399" style="background:#34d399" aria-label="Emerald"></button>
+                <button type="button" data-color="#fbbf24" style="background:#fbbf24" aria-label="Amber"></button>
+                <button type="button" data-color="#f472b6" style="background:#f472b6" aria-label="Pink"></button>
+                <button type="button" data-color="#fb7185" style="background:#fb7185" aria-label="Rose"></button>
+              </div>
+            </div>
+          </label>
+        </div>
+        <div class="form-row-2">
+          <label>
+            <span>Start Date (Dec '26–2027)</span>
+            <input type="date" id="proj-start" min="2026-12-01" max="2027-12-31" value="2026-12-30" />
+          </label>
+          <label>
+            <span>Target Date (Dec '26–2027)</span>
+            <input type="date" id="proj-target" min="2026-12-01" max="2027-12-31" value="2027-03-31" />
+          </label>
+        </div>
+        <label>
+          <span>Description / Key Scope</span>
+          <textarea id="proj-desc" rows="3" placeholder="Describe the project goals and deliverables."></textarea>
+        </label>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close="modal-project">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Plan / Task / Milestone -->
+  <div class="modal-backdrop hidden" id="modal-plan" role="dialog" aria-modal="true" aria-labelledby="modal-plan-title">
+    <div class="modal-card glass-surface">
+      <div class="modal-head">
+        <h3 id="modal-plan-title">Add Task / Milestone</h3>
+        <button class="icon-close" data-close="modal-plan" aria-label="Close">×</button>
+      </div>
+      <form id="form-plan" class="modal-form">
+        <input type="hidden" id="plan-id" />
+        <label>
+          <span>Title *</span>
+          <input type="text" id="plan-title" required maxlength="200" placeholder="e.g., Devfolio Live Demo Milestone" />
+        </label>
+        <div class="form-row-2">
+          <label>
+            <span>Date (Dec '26–2027) *</span>
+            <input type="date" id="plan-date" required min="2026-12-01" max="2027-12-31" value="2026-12-31" />
+          </label>
+          <label>
+            <span>Project</span>
+            <select id="plan-project"></select>
+          </label>
+        </div>
+        <div class="form-row-3">
+          <label>
+            <span>Category</span>
+            <select id="plan-category">
+              <option value="Dev">Dev</option>
+              <option value="Design">Design</option>
+              <option value="Work">Work</option>
+              <option value="Study">Study</option>
+              <option value="Personal">Personal</option>
+            </select>
+          </label>
+          <label>
+            <span>Priority</span>
+            <select id="plan-priority">
+              <option value="High">High</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </label>
+          <label>
+            <span>Status</span>
+            <select id="plan-status">
+              <option value="Planned">Planned</option>
+              <option value="InProgress">In Progress</option>
+              <option value="Done">Done</option>
+            </select>
+          </label>
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="plan-milestone" />
+          <span>★ Highlight as key project milestone</span>
+        </label>
+        <div class="form-row-2" id="plan-recurrence-row">
+          <label>
+            <span>Recurrence (on create)</span>
+            <select id="plan-repeat">
+              <option value="None">None</option>
+              <option value="Weekly">Weekly</option>
+              <option value="Biweekly">Biweekly</option>
+              <option value="Monthly">Monthly</option>
+            </select>
+          </label>
+          <label>
+            <span>Occurrences (through 2027)</span>
+            <input type="number" id="plan-repeat-count" min="1" max="24" value="4" disabled />
+          </label>
+        </div>
+        <label>
+          <span>Note</span>
+          <textarea id="plan-note" rows="3" placeholder="Checklists, links, or implementation notes."></textarea>
+        </label>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close="modal-plan">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Annual Goal -->
+  <div class="modal-backdrop hidden" id="modal-goal" role="dialog" aria-modal="true" aria-labelledby="modal-goal-title">
+    <div class="modal-card glass-surface">
+      <div class="modal-head">
+        <h3 id="modal-goal-title">Add Goal</h3>
+        <button class="icon-close" data-close="modal-goal" aria-label="Close">×</button>
+      </div>
+      <form id="form-goal" class="modal-form">
+        <input type="hidden" id="goal-id" />
+        <label>
+          <span>Goal Title *</span>
+          <input type="text" id="goal-title" required maxlength="200" placeholder="e.g., Ship Q1 core release" />
+        </label>
+        <div class="form-row-2">
+          <label>
+            <span>Quarter</span>
+            <select id="goal-quarter">
+              <option value="0">Annual (All Year)</option>
+              <option value="1">Q1 (Jan–Mar)</option>
+              <option value="2">Q2 (Apr–Jun)</option>
+              <option value="3">Q3 (Jul–Sep)</option>
+              <option value="4">Q4 (Oct–Dec)</option>
+            </select>
+          </label>
+          <label>
+            <span>Linked Project</span>
+            <select id="goal-project"></select>
+          </label>
+        </div>
+        <label>
+          <span>Progress: <strong id="goal-progress-display">0%</strong></span>
+          <input type="range" id="goal-progress" min="0" max="100" step="1" value="0" />
+        </label>
+        <label>
+          <span>Details / KPI Note</span>
+          <textarea id="goal-note" rows="3" placeholder="Success criteria or key actions."></textarea>
+        </label>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close="modal-goal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Keyboard Shortcuts -->
+  <div class="modal-backdrop hidden" id="modal-shortcuts" role="dialog" aria-modal="true" aria-labelledby="modal-shortcuts-title">
+    <div class="modal-card modal-card-sm glass-surface">
+      <div class="modal-head">
+        <h3 id="modal-shortcuts-title">Keyboard Shortcuts</h3>
+        <button class="icon-close" data-close="modal-shortcuts" aria-label="Close">×</button>
+      </div>
+      <div class="shortcuts-list">
+        <div class="shortcut-row"><span>Focus Blue Hat command bar</span><kbd>Ctrl + K</kbd></div>
+        <div class="shortcut-row"><span>Toggle Blue Hat agent panel</span><kbd>Ctrl + /</kbd></div>
+        <div class="shortcut-row"><span>Switch Projects / Calendar / Roadmap</span><div><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></div></div>
+        <div class="shortcut-row"><span>Open New Task / Milestone modal</span><kbd>N</kbd></div>
+        <div class="shortcut-row"><span>Previous / Next month in Calendar</span><div><kbd>←</kbd> <kbd>→</kbd></div></div>
+        <div class="shortcut-row"><span>Show shortcuts / Close modal</span><div><kbd>?</kbd> <kbd>Esc</kbd></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: In-App Confirmation Dialog -->
+  <div class="modal-backdrop hidden" id="modal-confirm" role="dialog" aria-modal="true" aria-labelledby="modal-confirm-title">
+    <div class="modal-card modal-card-sm glass-surface">
+      <div class="modal-head">
+        <h3 id="modal-confirm-title">Confirm Action</h3>
+        <button type="button" class="icon-close" id="confirm-close-btn" aria-label="Close">×</button>
+      </div>
+      <p class="confirm-message" id="modal-confirm-message"></p>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" id="confirm-cancel-btn">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirm-ok-btn">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTH LOCK SCREEN -->
+  <div class="auth-overlay hidden" id="auth-overlay" role="dialog" aria-modal="true" aria-label="Unlock Workspace">
+    <div class="auth-card glass-surface">
+      <div class="brand-logo" style="margin:0 auto 14px">
+        <svg viewBox="0 0 48 48" width="38" height="38" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M9 34C12.5 17.5 22 9.5 34.5 11.5C39.5 12.3 42.5 16.5 41.2 21C36.2 18 32 22 33 34H9Z" fill="#38bdf8" stroke="#bae6fd" stroke-width="1.6"/>
+          <rect x="6.5" y="31.5" width="29.5" height="8.5" rx="4.25" fill="#f8fafc"/>
+          <circle cx="40.8" cy="21.5" r="4.6" fill="#f8fafc"/>
+        </svg>
+      </div>
+      <h2>Unlock Blue Santa hat</h2>
+      <p class="panel-desc" style="margin-bottom:14px">Self-hosted authentication (APP_PASSWORD) is enabled.</p>
+      <form id="form-auth-login" class="modal-form">
+        <label>
+          <span>Password</span>
+          <input type="password" id="auth-password-input" required placeholder="Enter workspace password" autocomplete="current-password" />
+        </label>
+        <div class="auth-error hidden" id="auth-error-msg"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%">Unlock</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

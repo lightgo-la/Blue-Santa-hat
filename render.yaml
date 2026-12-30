@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: blue-santa-hat
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /api/health
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: 3000
+      - key: DATABASE_URL
+        value: sqlite:///data/blue_santa_hat.db
+      - key: COOKIE_SECURE
+        value: "true"

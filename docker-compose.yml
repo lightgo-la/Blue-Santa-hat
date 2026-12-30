@@ -1,0 +1,24 @@
+services:
+  blue-santa-hat:
+    build: .
+    container_name: blue-santa-hat-2027
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "3000"
+      DATABASE_URL: "sqlite:///data/blue_santa_hat.db"
+      # When exposing publicly or self-hosting on a NAS, be sure to set a password and allowed origins
+      # APP_PASSWORD: "your-strong-passcode"
+      # APP_SESSION_SECRET: "your-random-signing-secret"
+      # COOKIE_SECURE: "true"
+      # ALLOWED_ORIGINS: "https://planner.yourdomain.com"
+      # Optional: enable hybrid LLM agent (runs 100% on the local engine when unset)
+      # GEMINI_API_KEY: ""
+      # OPENAI_API_KEY: ""
+    volumes:
+      - blue_santa_hat_data:/data
+
+volumes:
+  blue_santa_hat_data:
