@@ -201,6 +201,89 @@ body.snow-off #snow-canvas {
   gap: var(--gap-main);
 }
 
+@media (min-width: 1400px) {
+  .app-shell {
+    padding: 14px 112px 48px;
+  }
+}
+
+@media (min-width: 1700px) {
+  .app-shell {
+    max-width: 1440px;
+    padding: 16px 148px 52px;
+  }
+}
+
+/* Full-Screen Festive Flanking Artwork (Left Pine Tree & Right Blue Gift Box) */
+.fullscreen-decor {
+  position: fixed;
+  pointer-events: none;
+  user-select: none;
+  z-index: 3;
+  height: auto;
+  animation: decorFloat 4.8s ease-in-out infinite alternate;
+}
+
+.decor-tree-left {
+  left: 8px;
+  bottom: 10px;
+  width: 104px;
+  filter: drop-shadow(0 12px 24px rgba(2, 6, 23, 0.65)) drop-shadow(0 0 18px rgba(16, 185, 129, 0.2));
+}
+
+.decor-gift-right {
+  right: 16px;
+  bottom: 72px;
+  width: 98px;
+  animation-delay: -2.2s;
+  filter: drop-shadow(0 12px 24px rgba(2, 6, 23, 0.65)) drop-shadow(0 0 18px rgba(56, 189, 248, 0.24));
+  transition: right 0.24s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.24s ease, width 0.24s ease;
+}
+
+@media (min-width: 1240px) {
+  body.agent-open .decor-gift-right {
+    right: calc(var(--agent-width) + 10px);
+    bottom: 14px;
+  }
+}
+
+@media (min-width: 1700px) {
+  .decor-tree-left {
+    left: 16px;
+    bottom: 14px;
+    width: 138px;
+  }
+  .decor-gift-right {
+    width: 128px;
+    right: 24px;
+    bottom: 78px;
+  }
+  body.agent-open .decor-gift-right {
+    right: calc(var(--agent-width) + 18px);
+    bottom: 16px;
+  }
+}
+
+@media (max-width: 1399px) {
+  .fullscreen-decor {
+    z-index: 1;
+    opacity: 0.45;
+  }
+  .decor-tree-left { width: 84px; }
+  .decor-gift-right { width: 78px; }
+}
+
+@media (max-width: 900px) {
+  .fullscreen-decor {
+    display: none;
+  }
+}
+
+@keyframes decorFloat {
+  0% { transform: translateY(0px); }
+  100% { transform: translateY(-6px); }
+}
+
 /* ==================== SLIM STICKY COMMAND HEADER ==================== */
 .topbar {
   position: sticky;
@@ -2651,6 +2734,90 @@ body.agent-open .agent-fab { opacity: 0; pointer-events: none; transform: scale(
   .cal-mobile-dots { display: flex; }
 }
 
+/* ==================== RESPONSIVE ROTATING RAINBOW BORDER EFFECT ==================== */
+@property --rb-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes rainbowBorderSpin {
+  to {
+    --rb-angle: 360deg;
+  }
+}
+
+@keyframes rainbowClickBurst {
+  0% {
+    --rb-angle: 0deg;
+    opacity: 1;
+  }
+  76% {
+    opacity: 1;
+  }
+  100% {
+    --rb-angle: 540deg;
+    opacity: 0;
+  }
+}
+
+.rb-pos-rel,
+.nav-tab.active,
+.mobile-nav-btn.active,
+#btn-create-menu[aria-expanded="true"],
+#btn-util-menu[aria-expanded="true"] {
+  position: relative;
+}
+
+.nav-tab.active::after,
+.mobile-nav-btn.active::after,
+#btn-create-menu[aria-expanded="true"]::after,
+#btn-util-menu[aria-expanded="true"]::after,
+.rainbow-click-fx::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(
+    from var(--rb-angle),
+    #ff4d6d,
+    #ff9e00,
+    #fde047,
+    #34d399,
+    #38bdf8,
+    #818cf8,
+    #e879f9,
+    #ff4d6d
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.nav-tab.active::after,
+.mobile-nav-btn.active::after,
+#btn-create-menu[aria-expanded="true"]::after,
+#btn-util-menu[aria-expanded="true"]::after {
+  animation: rainbowBorderSpin 3.2s linear infinite;
+  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.36));
+}
+
+.rainbow-click-fx::after {
+  animation: rainbowClickBurst 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  filter: drop-shadow(0 0 8px rgba(125, 211, 252, 0.55));
+}
+
+.nav-tab.active.rainbow-click-fx::after,
+.mobile-nav-btn.active.rainbow-click-fx::after,
+#btn-create-menu[aria-expanded="true"].rainbow-click-fx::after,
+#btn-util-menu[aria-expanded="true"].rainbow-click-fx::after {
+  animation: rainbowBorderSpin 0.55s linear 2, rainbowBorderSpin 3.2s linear 1.1s infinite;
+}
+
 @media (hover: none) {
   .cal-quick-add { opacity: 0.85; }
 }
@@ -2658,5 +2825,11 @@ body.agent-open .agent-fab { opacity: 0; pointer-events: none; transform: scale(
 @media (prefers-reduced-motion: reduce) {
   .aurora-orb,
   .agent-live-dot,
-  .typing-dots span { animation: none; }
+  .typing-dots span,
+  .fullscreen-decor,
+  .nav-tab.active::after,
+  .mobile-nav-btn.active::after,
+  #btn-create-menu[aria-expanded="true"]::after,
+  #btn-util-menu[aria-expanded="true"]::after,
+  .rainbow-click-fx::after { animation: none; }
 }

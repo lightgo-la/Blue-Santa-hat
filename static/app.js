@@ -2732,10 +2732,69 @@ async function bootstrapWorkspace() {
   }
 }
 
+function initRainbowClickEffect() {
+  const TARGET_SEL =
+    ".nav-tab, .mobile-nav-btn, .dropdown-item, .btn, .mini-btn, .icon-btn, .quick-chip, .pill, .proj-filter-chip, .toggle-chip, .month-btn, .project-card, .cal-cell:not(.empty), .agent-card, .agent-fab";
+
+  const triggerSpin = (node) => {
+    if (!node || !(node instanceof HTMLElement)) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.getComputedStyle(node).position === "static") {
+      node.classList.add("rb-pos-rel");
+    }
+    node.classList.remove("rainbow-click-fx");
+    void node.offsetWidth;
+    node.classList.add("rainbow-click-fx");
+    if (node._rbTimer) clearTimeout(node._rbTimer);
+    node._rbTimer = setTimeout(() => {
+      node.classList.remove("rainbow-click-fx");
+    }, 1220);
+  };
+
+  const buildReconnectSelector = (el) => {
+    const esc = (v) => (window.CSS?.escape ? window.CSS.escape(v) : String(v).replace(/"/g, '\\"'));
+    if (el.classList.contains("project-card") && el.dataset.projectId) {
+      return `.project-card[data-project-id="${esc(el.dataset.projectId)}"]`;
+    }
+    if (el.classList.contains("cal-cell") && el.dataset.date) {
+      return `.cal-cell[data-date="${esc(el.dataset.date)}"]`;
+    }
+    if (el.classList.contains("month-btn") && el.dataset.year && el.dataset.month) {
+      return `.month-btn[data-year="${esc(el.dataset.year)}"][data-month="${esc(el.dataset.month)}"]`;
+    }
+    if (el.classList.contains("proj-filter-chip") && el.dataset.pid !== undefined) {
+      return `.proj-filter-chip[data-pid="${esc(el.dataset.pid)}"]`;
+    }
+    return null;
+  };
+
+  document.addEventListener(
+    "click",
+    (e) => {
+      const target = e.target instanceof Element ? e.target.closest(TARGET_SEL) : null;
+      if (!target) return;
+      const selector = buildReconnectSelector(target);
+      triggerSpin(target);
+      if (selector) {
+        const rebindIfReplaced = () => {
+          if (!target.isConnected) {
+            const replacement = document.querySelector(selector);
+            if (replacement) triggerSpin(replacement);
+          }
+        };
+        requestAnimationFrame(rebindIfReplaced);
+        setTimeout(rebindIfReplaced, 90);
+      }
+    },
+    true
+  );
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
   initSnowfall();
   initVoiceInput();
   initKanbanDropZones();
+  initRainbowClickEffect();
   bindEvents();
 
   $("#btn-reset-demo")?.addEventListener("click", async () => {

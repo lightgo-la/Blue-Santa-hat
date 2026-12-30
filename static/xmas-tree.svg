@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 320" width="240" height="320" fill="none">
+  <defs>
+    <radialGradient id="starAura" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#fef08a" stop-opacity="0.75"/>
+      <stop offset="55%" stop-color="#fbbf24" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#fbbf24" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pineTop" x1="120" y1="48" x2="120" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6ee7b7"/>
+      <stop offset="45%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#065f46"/>
+    </linearGradient>
+    <linearGradient id="pineMid1" x1="120" y1="92" x2="120" y2="184" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="50%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#064e3b"/>
+    </linearGradient>
+    <linearGradient id="pineMid2" x1="120" y1="142" x2="120" y2="236" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="55%" stop-color="#047857"/>
+      <stop offset="100%" stop-color="#022c22"/>
+    </linearGradient>
+    <linearGradient id="pineBase" x1="120" y1="188" x2="120" y2="274" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="60%" stop-color="#065f46"/>
+      <stop offset="100%" stop-color="#022c22"/>
+    </linearGradient>
+    <linearGradient id="trunkGrad" x1="102" y1="262" x2="138" y2="302" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#92400e"/>
+      <stop offset="100%" stop-color="#451a03"/>
+    </linearGradient>
+    <linearGradient id="snowCap" x1="120" y1="0" x2="120" y2="310" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#bae6fd"/>
+    </linearGradient>
+    <filter id="treeShadow" x="-15%" y="-10%" width="130%" height="125%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#020617" flood-opacity="0.55"/>
+    </filter>
+  </defs>
+
+  <!-- Base Snow Mound -->
+  <ellipse cx="120" cy="300" rx="82" ry="13" fill="#bae6fd" opacity="0.22"/>
+  <ellipse cx="120" cy="298" rx="62" ry="9" fill="#e0f2fe" opacity="0.36"/>
+
+  <!-- Tree Trunk -->
+  <rect x="103" y="256" width="34" height="42" rx="7" fill="url(#trunkGrad)" stroke="#78350f" stroke-width="2"/>
+
+  <g filter="url(#treeShadow)">
+    <!-- Tier 4 (Bottom) -->
+    <path d="M120 176 L30 268 C62 278 92 274 120 278 C148 274 178 278 210 268 Z" fill="url(#pineBase)" stroke="#34d399" stroke-width="2" stroke-opacity="0.45" stroke-linejoin="round"/>
+    <path d="M34 266 C52 258 66 268 82 262 C98 256 110 268 122 263 C136 257 152 268 168 261 C182 256 194 266 206 266 C182 275 152 274 120 276 C88 274 58 275 34 266 Z" fill="url(#snowCap)" opacity="0.88"/>
+
+    <!-- Tier 3 -->
+    <path d="M120 132 L44 222 C72 231 96 227 120 231 C144 227 168 231 196 222 Z" fill="url(#pineMid2)" stroke="#6ee7b7" stroke-width="2" stroke-opacity="0.45" stroke-linejoin="round"/>
+    <path d="M48 220 C65 213 78 222 94 217 C108 212 118 222 132 217 C148 212 162 222 178 216 C185 214 190 218 193 220 C170 228 144 227 120 229 C94 227 68 228 48 220 Z" fill="url(#snowCap)" opacity="0.9"/>
+
+    <!-- Tier 2 -->
+    <path d="M120 90 L60 174 C82 182 101 179 120 182 C139 179 158 182 180 174 Z" fill="url(#pineMid1)" stroke="#a7f3d0" stroke-width="2" stroke-opacity="0.5" stroke-linejoin="round"/>
+    <path d="M63 172 C78 166 90 174 105 169 C118 165 128 174 142 169 C155 165 166 172 177 172 C158 179 138 179 120 180 C100 179 80 179 63 172 Z" fill="url(#snowCap)" opacity="0.92"/>
+
+    <!-- Tier 1 (Top) -->
+    <path d="M120 50 L76 126 C92 132 106 130 120 132 C134 130 148 132 164 126 Z" fill="url(#pineTop)" stroke="#d1fae5" stroke-width="2" stroke-opacity="0.6" stroke-linejoin="round"/>
+    <path d="M79 124 C92 119 102 126 114 122 C126 118 136 125 148 121 C154 119 158 122 161 124 C146 129 133 129 120 130 C105 129 91 129 79 124 Z" fill="url(#snowCap)" opacity="0.94"/>
+
+    <!-- Golden Fairy Garland Curves -->
+    <path d="M84 116 Q120 136 156 112" stroke="#fde047" stroke-width="2.4" stroke-dasharray="4 5" stroke-linecap="round" opacity="0.85"/>
+    <path d="M68 162 Q120 188 172 156" stroke="#fde047" stroke-width="2.6" stroke-dasharray="4 6" stroke-linecap="round" opacity="0.85"/>
+    <path d="M50 210 Q120 242 188 204" stroke="#bae6fd" stroke-width="2.6" stroke-dasharray="4 6" stroke-linecap="round" opacity="0.85"/>
+
+    <!-- Ornaments (Ice Blue, Holly Crimson, Candlelight Gold) -->
+    <circle cx="104" cy="106" r="6.5" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.5"/>
+    <circle cx="138" cy="114" r="6" fill="#fb7185" stroke="#ffe4e6" stroke-width="1.5"/>
+    <circle cx="88" cy="154" r="7.5" fill="#fbbf24" stroke="#fef9c3" stroke-width="1.5"/>
+    <circle cx="126" cy="158" r="7" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.5"/>
+    <circle cx="154" cy="148" r="6.5" fill="#f43f5e" stroke="#ffe4e6" stroke-width="1.5"/>
+    <circle cx="72" cy="202" r="8" fill="#f43f5e" stroke="#ffe4e6" stroke-width="1.5"/>
+    <circle cx="112" cy="206" r="7.5" fill="#fbbf24" stroke="#fef9c3" stroke-width="1.5"/>
+    <circle cx="152" cy="198" r="8" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.5"/>
+    <circle cx="62" cy="248" r="8.5" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.5"/>
+    <circle cx="102" cy="252" r="8" fill="#f43f5e" stroke="#ffe4e6" stroke-width="1.5"/>
+    <circle cx="142" cy="246" r="8.5" fill="#fbbf24" stroke="#fef9c3" stroke-width="1.5"/>
+    <circle cx="178" cy="248" r="7.5" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.5"/>
+  </g>
+
+  <!-- Glowing Star Topper -->
+  <circle cx="120" cy="42" r="36" fill="url(#starAura)"/>
+  <path d="M120 14 L127 32 L146 34 L131 46 L136 64 L120 53 L104 64 L109 46 L94 34 L113 32 Z"
+        fill="#fef08a" stroke="#f59e0b" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="120" cy="41" r="5" fill="#ffffff"/>
+</svg>

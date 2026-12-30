@@ -40,7 +40,7 @@
   - HTML5 drag-and-drop **Kanban board** (`Planned`, `InProgress`, `Done`), live filtering, and inline quick-add.
   - **13-month Roadmap** (`Dec '26` + `Q1–Q4 2027`), Key Milestone Tracker, and interactive Quarterly/Annual KPI Goals.
 - **Portability, Security & Self-Hosting**
-  - **RFC 5545 `.ics` calendar export** (Google / Apple / Outlook compatible) and **full JSON backup/restore**.
+  - **RFC 5545 `.ics` calendar export** (standard iCalendar format supported by major calendar apps) and **full JSON backup/restore**.
   - Optional `APP_PASSWORD` lock screen with PBKDF-stretched verification, HMAC-signed `HttpOnly` cookies, token revocation on logout, and login rate limiting.
   - `ALLOWED_ORIGINS` CORS configuration, `/api/health`, graceful shutdown, multi-stage `Dockerfile`, and `docker-compose.yml`.
 
@@ -69,3 +69,9 @@ docker compose up -d --build
 ```
 
 See [.env.example](.env.example) for environment variable configuration (`HOST`, `PORT`, `DATABASE_URL`, `APP_PASSWORD`, `APP_SESSION_SECRET`, `COOKIE_SECURE`, `ALLOWED_ORIGINS`, `GEMINI_API_KEY`, `OPENAI_API_KEY`).
+
+---
+
+## License & Open-Source Compliance
+
+Distributed under the **[Apache License, Version 2.0](LICENSE)**. See [NOTICE](NOTICE) for third-party open-source and asset attributions. All Rust crate dependencies are verified permissive open-source (`MIT` / `Apache-2.0` / `BSD` / `ISC` / `Unicode-3.0`), and all icons and UI graphics are original vector works.

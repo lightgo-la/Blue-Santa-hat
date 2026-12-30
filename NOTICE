@@ -1,0 +1,14 @@
+Blue Santa hat
+Copyright 2026 lightgo-la
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this project except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Third-Party & Asset Notices:
+- All source code, inline SVG UI icons, and Blue Santa hat brand artwork in `static/` and `assets/` are original works distributed under Apache-2.0.
+- Web typography references `Inter` (SIL Open Font License 1.1) with standard system sans-serif fallbacks.
+- All Rust crate dependencies (`axum`, `tokio`, `sqlx`, `serde`, `chrono`, `uuid`, `regex`, `reqwest`, `tower-http`, `sha2`, `hex`, `tracing`) are distributed under permissive open-source licenses (`MIT`, `Apache-2.0`, `BSD`, `ISC`, `Unicode-3.0`, `Zlib`).
+- Calendar export implements the open IETF RFC 5545 (iCalendar) specification.

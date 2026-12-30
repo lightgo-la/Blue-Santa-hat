@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 260" width="240" height="260" fill="none">
+  <defs>
+    <radialGradient id="giftGlow" cx="0.5" cy="0.45" r="0.55">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="boxBody" x1="40" y1="108" x2="200" y2="236" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="48%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#0c4a6e"/>
+    </linearGradient>
+    <linearGradient id="boxLid" x1="30" y1="74" x2="210" y2="122" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7dd3fc"/>
+      <stop offset="50%" stop-color="#0ea5e9"/>
+      <stop offset="100%" stop-color="#0369a1"/>
+    </linearGradient>
+    <linearGradient id="satinRibbon" x1="0" y1="74" x2="240" y2="236" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="55%" stop-color="#e0f2fe"/>
+      <stop offset="100%" stop-color="#bae6fd"/>
+    </linearGradient>
+    <linearGradient id="bowLoopL" x1="58" y1="28" x2="120" y2="82" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="65%" stop-color="#dbeafe"/>
+      <stop offset="100%" stop-color="#7dd3fc"/>
+    </linearGradient>
+    <linearGradient id="bowLoopR" x1="120" y1="28" x2="182" y2="82" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="65%" stop-color="#dbeafe"/>
+      <stop offset="100%" stop-color="#7dd3fc"/>
+    </linearGradient>
+    <filter id="boxShadow" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="12" stdDeviation="11" flood-color="#020617" flood-opacity="0.58"/>
+    </filter>
+  </defs>
+
+  <!-- Ambient Frost Halo & Base Snow Shadow -->
+  <circle cx="120" cy="136" r="108" fill="url(#giftGlow)"/>
+  <ellipse cx="120" cy="238" rx="84" ry="12" fill="#bae6fd" opacity="0.24"/>
+
+  <g filter="url(#boxShadow)">
+    <!-- Main Blue Gift Box Body -->
+    <rect x="42" y="110" width="156" height="122" rx="16" fill="url(#boxBody)" stroke="#bae6fd" stroke-width="2.5"/>
+
+    <!-- Subtle Frost Polka / Star Pattern on Blue Wrapping -->
+    <circle cx="68" cy="142" r="4" fill="#e0f2fe" opacity="0.4"/>
+    <circle cx="84" cy="196" r="5" fill="#e0f2fe" opacity="0.32"/>
+    <circle cx="172" cy="144" r="4.5" fill="#e0f2fe" opacity="0.4"/>
+    <circle cx="160" cy="202" r="4" fill="#e0f2fe" opacity="0.34"/>
+    <path d="M68 170 L70 175 L75 177 L70 179 L68 184 L66 179 L61 177 L66 175 Z" fill="#fef08a" opacity="0.75"/>
+    <path d="M174 172 L176 177 L181 179 L176 181 L174 186 L172 181 L167 179 L172 177 Z" fill="#fef08a" opacity="0.75"/>
+
+    <!-- Horizontal Satin Ribbon on Body -->
+    <rect x="42" y="158" width="156" height="24" fill="url(#satinRibbon)" stroke="#fde68a" stroke-width="1.4"/>
+
+    <!-- Vertical Satin Ribbon on Body -->
+    <rect x="106" y="110" width="28" height="122" fill="url(#satinRibbon)" stroke="#fde68a" stroke-width="1.4"/>
+
+    <!-- Under-lid Drop Shadow -->
+    <rect x="42" y="114" width="156" height="8" fill="#020617" opacity="0.28"/>
+
+    <!-- Overhanging Blue Gift Lid -->
+    <rect x="32" y="80" width="176" height="36" rx="11" fill="url(#boxLid)" stroke="#e0f2fe" stroke-width="2.5"/>
+    <!-- Vertical Satin Ribbon on Lid -->
+    <rect x="105" y="80" width="30" height="36" fill="url(#satinRibbon)" stroke="#fde68a" stroke-width="1.4"/>
+
+    <!-- Satin Ribbon Bow Tails -->
+    <path d="M114 80 L84 104 L98 106 L120 84 Z" fill="#e0f2fe" stroke="#bae6fd" stroke-width="1.2"/>
+    <path d="M126 80 L156 104 L142 106 L120 84 Z" fill="#e0f2fe" stroke="#bae6fd" stroke-width="1.2"/>
+
+    <!-- Plush Double Bow Loops -->
+    <path d="M118 78 C96 78 58 68 62 46 C66 26 98 34 118 68 Z" fill="url(#bowLoopL)" stroke="#fde68a" stroke-width="2"/>
+    <path d="M80 50 C86 44 98 48 110 66" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/>
+
+    <path d="M122 78 C144 78 182 68 178 46 C174 26 142 34 122 68 Z" fill="url(#bowLoopR)" stroke="#fde68a" stroke-width="2"/>
+    <path d="M160 50 C154 44 142 48 130 66" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/>
+
+    <!-- Center Golden-Frost Knot -->
+    <rect x="107" y="61" width="26" height="22" rx="9" fill="#ffffff" stroke="#fbbf24" stroke-width="2.4"/>
+  </g>
+
+  <!-- Twinkling Star Sparkles -->
+  <path d="M46 46 L49 54 L57 57 L49 60 L46 68 L43 60 L35 57 L43 54 Z" fill="#fef08a" opacity="0.9"/>
+  <path d="M196 42 L198 48 L204 50 L198 52 L196 58 L194 52 L188 50 L194 48 Z" fill="#bae6fd" opacity="0.9"/>
+</svg>

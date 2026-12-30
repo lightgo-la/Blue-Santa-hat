@@ -2,6 +2,13 @@
 name = "blue-santa-hat"
 version = "0.2.0"
 edition = "2021"
+description = "Self-hosted Rust (Axum + SQLite) project, Kanban & 2026-2027 calendar studio with Blue Hat natural-language agent"
+license = "Apache-2.0"
+repository = "https://github.com/lightgo-la/Blue-Santa-hat"
+homepage = "https://lightgo-la.github.io/Blue-Santa-hat/"
+readme = "README.md"
+keywords = ["axum", "sqlite", "calendar", "kanban", "project-management"]
+categories = ["web-programming::http-server", "database"]
 
 [dependencies]
 axum = "0.7"
