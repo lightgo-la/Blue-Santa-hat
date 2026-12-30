@@ -1044,8 +1044,11 @@ function renderCalendarGrid() {
     ]
       .filter(Boolean)
       .join(", ");
+    const isHackmasDay = dateStr === "2026-12-30" || dateStr === "2026-12-31";
     cells.push(`
       <div class="cal-cell ${isWeekend ? "weekend-cell" : ""} ${
+      holiday ? "holiday-cell" : ""
+    } ${isHackmasDay ? "hackmas-day" : ""} ${
       dayFullyAchieved ? "day-achieved" : ""
     } ${isSelected ? "selected" : ""} ${flashClass}" data-date="${dateStr}" tabindex="0" role="button" aria-pressed="${
       isSelected ? "true" : "false"

@@ -26,7 +26,14 @@ jobs:
         run: |
           mkdir -p _site
           cp -r static/* _site/
-          sed -i -e 's|href="/styles.css"|href="./styles.css"|g' -e 's|src="/demo.js"|src="./demo.js"|g' -e 's|src="/app.js"|src="./app.js"|g' _site/index.html
+          sed -i \
+            -e 's|href="/styles.css"|href="./styles.css"|g' \
+            -e 's|href="/icon.svg"|href="./icon.svg"|g' \
+            -e 's|href="/icon-192.png"|href="./icon-192.png"|g' \
+            -e 's|href="/favicon.ico"|href="./favicon.ico"|g' \
+            -e 's|src="/demo.js"|src="./demo.js"|g' \
+            -e 's|src="/app.js"|src="./app.js"|g' \
+            _site/index.html
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

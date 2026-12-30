@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="48" y1="32" x2="464" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f2544"/>
+      <stop offset="52%" stop-color="#071326"/>
+      <stop offset="100%" stop-color="#040915"/>
+    </linearGradient>
+    <radialGradient id="iceGlow" cx="0.32" cy="0.24" r="0.65">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.36"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="goldGlow" cx="0.8" cy="0.18" r="0.5">
+      <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#fbbf24" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rimGrad" x1="32" y1="32" x2="480" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.85"/>
+      <stop offset="50%" stop-color="#fbbf24" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.65"/>
+    </linearGradient>
+    <linearGradient id="hatBody" x1="115" y1="115" x2="365" y2="365" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="35%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0369a1"/>
+    </linearGradient>
+    <linearGradient id="furGrad" x1="100" y1="315" x2="375" y2="405" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#dbeafe"/>
+    </linearGradient>
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#020617" flood-opacity="0.55"/>
+    </filter>
+  </defs>
+
+  <!-- Rounded Squircle Background -->
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bgGrad)" stroke="url(#rimGrad)" stroke-width="6"/>
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#iceGlow)"/>
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#goldGlow)"/>
+
+  <!-- Festive Snowflakes & Christmas Star Sparkles -->
+  <circle cx="112" cy="126" r="5" fill="#bae6fd" opacity="0.75"/>
+  <circle cx="152" cy="96" r="3" fill="#e0f2fe" opacity="0.6"/>
+  <circle cx="388" cy="108" r="4" fill="#fef08a" opacity="0.85"/>
+  <circle cx="420" cy="368" r="4.5" fill="#7dd3fc" opacity="0.55"/>
+  <circle cx="96" cy="276" r="3.5" fill="#bae6fd" opacity="0.5"/>
+  <path d="M134 148 L138 158 L148 162 L138 166 L134 176 L130 166 L120 162 L130 158 Z" fill="#fef08a" opacity="0.9"/>
+
+  <!-- Blue Santa Hat Emblem -->
+  <g filter="url(#softShadow)">
+    <path d="M108 342 C142 186 232 104 352 124 C400 132 430 172 417 215 C368 186 326 226 336 342 H108 Z"
+          fill="url(#hatBody)" stroke="#bae6fd" stroke-width="10" stroke-linejoin="round"/>
+    <!-- Highlight Stripe & Snow Dots on Hat -->
+    <path d="M156 308 C176 218 228 162 308 156" stroke="#e0f2fe" stroke-width="8" stroke-linecap="round" opacity="0.45"/>
+    <circle cx="222" cy="232" r="10" fill="#e0f2fe" opacity="0.88"/>
+    <circle cx="282" cy="192" r="7.5" fill="#e0f2fe" opacity="0.78"/>
+    <circle cx="258" cy="274" r="6" fill="#fef08a" opacity="0.75"/>
+    <!-- Plush White Brim -->
+    <rect x="82" y="316" width="286" height="82" rx="41" fill="url(#furGrad)" stroke="#e0f2fe" stroke-width="4"/>
+    <!-- Plush White Pom-Pom -->
+    <circle cx="410" cy="222" r="44" fill="url(#furGrad)" stroke="#e0f2fe" stroke-width="4"/>
+  </g>
+</svg>

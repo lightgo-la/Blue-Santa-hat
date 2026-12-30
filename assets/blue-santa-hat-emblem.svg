@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <defs>
+    <linearGradient id="hatBody" x1="88" y1="100" x2="380" y2="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="38%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="furGrad" x1="70" y1="320" x2="380" y2="415" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#dbeafe"/>
+    </linearGradient>
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#020617" flood-opacity="0.4"/>
+    </filter>
+  </defs>
+  <g filter="url(#softShadow)">
+    <path d="M84 352 C122 174 224 82 362 104 C416 113 450 158 436 208 C380 174 332 220 344 352 H84 Z"
+          fill="url(#hatBody)" stroke="#bae6fd" stroke-width="11" stroke-linejoin="round"/>
+    <path d="M138 312 C162 210 220 146 312 140" stroke="#e0f2fe" stroke-width="9" stroke-linecap="round" opacity="0.45"/>
+    <circle cx="212" cy="226" r="11" fill="#e0f2fe" opacity="0.9"/>
+    <circle cx="282" cy="180" r="8" fill="#e0f2fe" opacity="0.8"/>
+    <rect x="56" y="322" width="322" height="92" rx="46" fill="url(#furGrad)" stroke="#bae6fd" stroke-width="5"/>
+    <circle cx="428" cy="216" r="50" fill="url(#furGrad)" stroke="#bae6fd" stroke-width="5"/>
+  </g>
+</svg>
