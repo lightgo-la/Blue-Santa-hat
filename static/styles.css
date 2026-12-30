@@ -203,74 +203,75 @@ body.snow-off #snow-canvas {
 
 @media (min-width: 1400px) {
   .app-shell {
-    padding: 14px 112px 48px;
+    padding: 14px 188px 48px;
   }
 }
 
 @media (min-width: 1700px) {
   .app-shell {
-    max-width: 1440px;
-    padding: 16px 148px 52px;
+    max-width: 1544px;
+    padding: 16px 250px 52px;
   }
 }
 
-/* Full-Screen Festive Flanking Artwork (Left Pine Tree & Right Blue Gift Box) */
+/* Full-Screen Festive Flanking Artwork (Left Grand Santa Tree & Right Hearth + 15 Blue Gifts) */
 .fullscreen-decor {
   position: fixed;
   pointer-events: none;
   user-select: none;
   z-index: 3;
   height: auto;
-  animation: decorFloat 4.8s ease-in-out infinite alternate;
+  animation: decorFloat 5.2s ease-in-out infinite alternate;
 }
 
 .decor-tree-left {
-  left: 8px;
-  bottom: 10px;
-  width: 104px;
-  filter: drop-shadow(0 12px 24px rgba(2, 6, 23, 0.65)) drop-shadow(0 0 18px rgba(16, 185, 129, 0.2));
+  left: 4px;
+  bottom: 6px;
+  width: 184px;
+  filter: drop-shadow(0 16px 28px rgba(2, 6, 23, 0.72)) drop-shadow(0 0 24px rgba(16, 185, 129, 0.22));
 }
 
 .decor-gift-right {
-  right: 16px;
-  bottom: 72px;
-  width: 98px;
-  animation-delay: -2.2s;
-  filter: drop-shadow(0 12px 24px rgba(2, 6, 23, 0.65)) drop-shadow(0 0 18px rgba(56, 189, 248, 0.24));
+  right: 12px;
+  bottom: 70px;
+  width: 186px;
+  animation-delay: -2.4s;
+  filter: drop-shadow(0 16px 28px rgba(2, 6, 23, 0.72)) drop-shadow(0 0 24px rgba(251, 146, 60, 0.2));
   transition: right 0.24s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.24s ease, width 0.24s ease;
 }
 
 @media (min-width: 1240px) {
   body.agent-open .decor-gift-right {
-    right: calc(var(--agent-width) + 10px);
-    bottom: 14px;
+    right: calc(var(--agent-width) + 4px);
+    bottom: 8px;
   }
 }
 
 @media (min-width: 1700px) {
   .decor-tree-left {
-    left: 16px;
-    bottom: 14px;
-    width: 138px;
+    left: 6px;
+    bottom: 8px;
+    width: 244px;
   }
   .decor-gift-right {
-    width: 128px;
-    right: 24px;
-    bottom: 78px;
+    width: 272px;
+    right: 16px;
+    bottom: 72px;
   }
   body.agent-open .decor-gift-right {
-    right: calc(var(--agent-width) + 18px);
-    bottom: 16px;
+    width: 244px;
+    right: calc(var(--agent-width) + 6px);
+    bottom: 10px;
   }
 }
 
 @media (max-width: 1399px) {
   .fullscreen-decor {
     z-index: 1;
-    opacity: 0.45;
+    opacity: 0.42;
   }
-  .decor-tree-left { width: 84px; }
-  .decor-gift-right { width: 78px; }
+  .decor-tree-left { width: 124px; }
+  .decor-gift-right { width: 132px; }
 }
 
 @media (max-width: 900px) {
