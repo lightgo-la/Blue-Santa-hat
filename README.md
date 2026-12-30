@@ -4,6 +4,21 @@
 
 **Blue Santa hat** is a self-hosted, full-stack **project & calendar studio** written in **Rust (`Axum` + `SQLite` via `sqlx`)** with a zero-build glassmorphic frontend and **Blue Hat Agent** — a 0ms deterministic natural-language assistant (with optional Gemini / OpenAI hybrid LLM fallback) that bridges your **Dec 30–31, 2026 `hack-mas` build sprint** straight into a full **2027 roadmap**.
 
+- **Interactive Static Demo (GitHub Pages)**: https://lightgo-la.github.io/Blue-Santa-hat/ *(runs in-browser via `localStorage` fallback for instant judging)*
+
+---
+
+## Screenshots
+
+### Project Portfolio, Telemetry & Blue Hat Agent
+![Project Portfolio and Blue Hat Agent](docs/screenshots/projects-hub.png)
+
+### Interactive 13-Month Calendar (`Dec '26` → `Dec 2027`)
+![Interactive Calendar View](docs/screenshots/calendar-view.png)
+
+### Annual Roadmap & Milestone Tracker
+![Annual Roadmap and Key Milestone Tracker](docs/screenshots/roadmap-goals.png)
+
 ---
 
 ## Key Features

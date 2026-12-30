@@ -24,6 +24,7 @@ const state = {
       : !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   compactDensity: localStorage.getItem("bsh_density") === "compact",
   authEnabled: false,
+  staticDemo: false,
   draggedPlanId: null,
 };
 
@@ -99,8 +100,10 @@ function getTopOpenModal() {
 
 function autoResizeTextarea(el) {
   if (!el) return;
+  const hasText = Boolean(el.value);
+  el.classList.toggle("multiline", hasText);
   el.style.height = "auto";
-  if (el.value) {
+  if (hasText) {
     el.style.height = `${Math.min(el.scrollHeight, 96)}px`;
   }
 }
@@ -190,6 +193,9 @@ function showToast(msg, type = "info") {
 }
 
 async function apiWithMeta(url, options = {}) {
+  if (state.staticDemo && window.BlueHatDemo) {
+    return window.BlueHatDemo.handleRequest(url, options);
+  }
   const res = await fetch(url, {
     credentials: "same-origin",
     headers: { "Content-Type": "application/json", ...(options.headers || {}) },
@@ -2040,16 +2046,21 @@ function switchView(viewName) {
 }
 
 async function downloadAuthorizedFile(url, filename) {
-  const res = await fetch(url, { credentials: "same-origin" });
-  if (res.status === 401) {
-    showAuthOverlay();
-    throw new Error("Authentication required. Unlock the workspace and try again.");
+  let blob;
+  if (state.staticDemo && window.BlueHatDemo) {
+    blob = window.BlueHatDemo.exportBlob(url);
+  } else {
+    const res = await fetch(url, { credentials: "same-origin" });
+    if (res.status === 401) {
+      showAuthOverlay();
+      throw new Error("Authentication required. Unlock the workspace and try again.");
+    }
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(data.error || "Failed to download file.");
+    }
+    blob = await res.blob();
   }
-  if (!res.ok) {
-    const data = await res.json().catch(() => ({}));
-    throw new Error(data.error || "Failed to download file.");
-  }
-  const blob = await res.blob();
   const blobUrl = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = blobUrl;
@@ -2697,10 +2708,13 @@ async function bootstrapWorkspace() {
   const cfg = await api("/api/config");
   state.authEnabled = Boolean(cfg.auth_enabled);
   $("#btn-lock-app").classList.toggle("hidden", !state.authEnabled);
+  $("#demo-mode-banner")?.classList.toggle("hidden", !state.staticDemo);
   const badge = $("#agent-engine-badge");
   if (badge) {
     badge.textContent =
-      cfg.llm_mode === "hybrid-gemini"
+      cfg.llm_mode === "demo-browser"
+        ? "DEMO · BROWSER"
+        : cfg.llm_mode === "hybrid-gemini"
         ? "HYBRID GEMINI"
         : cfg.llm_mode === "hybrid-openai"
         ? "HYBRID OPENAI"
@@ -2708,6 +2722,11 @@ async function bootstrapWorkspace() {
   }
   await refreshAll();
   await loadAgentHistory();
+
+  const initialView = new URLSearchParams(window.location.search).get("view");
+  if (initialView && ["projects", "calendar", "roadmap"].includes(initialView)) {
+    switchView(initialView);
+  }
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -2715,8 +2734,31 @@ document.addEventListener("DOMContentLoaded", async () => {
   initVoiceInput();
   initKanbanDropZones();
   bindEvents();
+
+  $("#btn-reset-demo")?.addEventListener("click", async () => {
+    const ok = await confirmAction({
+      title: "Reset Demo Data",
+      message: "Reset all browser demo projects, tasks, goals, and chat history back to the hack-mas 2026 starter seed?",
+      confirmLabel: "Reset Demo",
+    });
+    if (!ok || !window.BlueHatDemo) return;
+    window.BlueHatDemo.reset();
+    state.selectedProjectId = null;
+    await refreshAll();
+    await loadAgentHistory();
+    showToast("Demo data reset to starter seed.", "success");
+  });
+
+  const forceDemo = new URLSearchParams(window.location.search).get("demo") === "1";
   try {
+    if (forceDemo) {
+      throw new Error("Forced static demo");
+    }
     const authRes = await fetch("/api/auth/status", { credentials: "same-origin" });
+    const ct = (authRes.headers.get("content-type") || "").toLowerCase();
+    if (!authRes.ok || !ct.includes("application/json")) {
+      throw new Error("Backend API unavailable");
+    }
     const authData = await authRes.json();
     state.authEnabled = Boolean(authData.auth_enabled);
     if (authData.auth_enabled && !authData.authenticated) {
@@ -2725,6 +2767,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
     await bootstrapWorkspace();
   } catch (err) {
-    showToast(`Failed to load initial data: ${err.message}`);
+    if (window.BlueHatDemo) {
+      state.staticDemo = true;
+      await bootstrapWorkspace();
+      showToast("Running in GitHub Pages Static Demo mode (localStorage).", "info");
+    } else {
+      showToast(`Failed to load initial data: ${err.message}`, "error");
+    }
   }
 });

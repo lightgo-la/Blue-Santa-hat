@@ -147,6 +147,13 @@
       </header>
 
       <!-- COMPACT SPOTLIGHT BLUE HAT COMMAND STRIP -->
+      <div class="demo-banner glass-surface hidden" id="demo-mode-banner" role="note">
+        <span>
+          <strong>GitHub Pages Static Demo</strong> · Data is stored locally in your browser (<code>localStorage</code>). Self-host with Docker / Render for Rust Axum + SQLite persistence.
+        </span>
+        <button type="button" class="btn btn-ghost btn-xs" id="btn-reset-demo">Reset Demo Data</button>
+      </div>
+
       <section class="hero-command glass-surface" aria-label="Blue Hat Natural Language Command Bar">
         <form id="hero-agent-form" class="hero-prompt-form">
           <div class="hero-input-wrap">
@@ -158,7 +165,7 @@
               rows="1"
               autocomplete="off"
               aria-label="Blue Hat natural language command"
-              placeholder="Command Blue Hat in plain English · e.g. Add milestone Devfolio Pitch for HACK on Dec 31, 2026"
+              placeholder="Command Blue Hat · e.g. Add milestone Devfolio Pitch on Dec 31, 2026"
             ></textarea>
             <span class="hero-context-pill" id="hero-context-pill">2026-12-31</span>
             <kbd class="kbd-hint">Ctrl+K</kbd>
@@ -541,7 +548,7 @@
             rows="1"
             autocomplete="off"
             aria-label="Ask Blue Hat Assistant"
-            placeholder="Ask Blue Hat to schedule, search, shift, or brief..."
+            placeholder="Ask Blue Hat to schedule or search..."
           ></textarea>
           <button type="button" class="icon-btn hidden" id="agent-voice-btn" title="Voice input" aria-label="Voice input">
             <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg>
@@ -834,6 +841,7 @@
   <!-- Toast Notification -->
   <div class="toast hidden" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
+  <script src="/demo.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>
