@@ -5,3 +5,7 @@ target
 .git
 .idea
 .env
+assets
+demo-video
+docs
+tools

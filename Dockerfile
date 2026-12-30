@@ -1,14 +1,14 @@
-# Stage 1: Build static-linked Rust binary
+# Stage 1: Build the release binary
 FROM rust:1-slim-bookworm AS builder
 
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends pkg-config libssl-dev ca-certificates && rm -rf /var/lib/apt/lists/*
 
-COPY Cargo.toml Cargo.lock* ./
+COPY Cargo.toml Cargo.lock ./
 COPY migrations ./migrations
 COPY src ./src
 
-RUN cargo build --release
+RUN cargo build --release --locked
 
 # Stage 2: Minimal runtime image
 FROM debian:bookworm-slim AS runtime

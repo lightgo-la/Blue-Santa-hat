@@ -463,11 +463,7 @@ pub async fn create_plan(
         .map(|(idx, &d)| PlanItem {
             id: Uuid::new_v4(),
             date: d,
-            title: if dates.len() > 1 {
-                format!("{} ({}/{})", title, idx + 1, dates.len())
-            } else {
-                title.to_string()
-            },
+            title: crate::agent::numbered_title(title, idx, dates.len()),
             category: category.to_string(),
             status: status.clone(),
             priority: priority.clone(),

@@ -330,11 +330,15 @@ fn extract_session_cookie(headers: &HeaderMap) -> Option<&str> {
     None
 }
 
+/// Key used to rate-limit logins. The left side of `X-Forwarded-For` is client-supplied, so only the
+/// last hop (appended by the proxy in front of this server) is trusted.
 fn client_rate_key(headers: &HeaderMap) -> String {
     headers
-        .get("x-forwarded-for")
+        .get_all("x-forwarded-for")
+        .iter()
+        .next_back()
         .and_then(|v| v.to_str().ok())
-        .and_then(|s| s.split(',').next())
+        .and_then(|s| s.rsplit(',').next())
         .map(str::trim)
         .filter(|s| !s.is_empty())
         .unwrap_or("direct-client")
@@ -493,5 +497,20 @@ pub async fn require_auth_middleware(
             })),
         )
             .into_response()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rate_key_ignores_client_supplied_hops() {
+        let mut headers = HeaderMap::new();
+        assert_eq!(client_rate_key(&headers), "direct-client");
+        headers.insert("x-forwarded-for", "1.2.3.4, 203.0.113.9".parse().unwrap());
+        assert_eq!(client_rate_key(&headers), "203.0.113.9");
+        headers.append("x-forwarded-for", "198.51.100.7".parse().unwrap());
+        assert_eq!(client_rate_key(&headers), "198.51.100.7");
     }
 }

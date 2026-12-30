@@ -2,6 +2,8 @@ services:
   - type: web
     name: blue-santa-hat
     runtime: docker
+    # The free plan has no persistent disk: data is reset on every deploy or restart.
+    # Use a paid plan with a disk mounted at /data to keep it.
     plan: free
     region: singapore
     healthCheckPath: /api/health
@@ -12,5 +14,8 @@ services:
         value: 3000
       - key: DATABASE_URL
         value: sqlite:///data/blue_santa_hat.db
+      # Render asks for this value when the service is created.
+      - key: APP_PASSWORD
+        sync: false
       - key: COOKIE_SECURE
         value: "true"

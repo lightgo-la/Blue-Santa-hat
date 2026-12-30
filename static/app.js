@@ -1,3 +1,27 @@
+/** Saved display settings. Storage can be blocked, so every access is guarded. */
+const prefs = {
+  get(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  },
+  set(key, value) {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      // the setting still applies until the page is closed
+    }
+  },
+  flag(key, fallback) {
+    const value = this.get(key);
+    return value === null ? fallback : value === "1";
+  },
+};
+
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 const state = {
   view: "projects",
   summary: null,
@@ -18,11 +42,11 @@ const state = {
   flashDate: null,
   agentOpen: window.innerWidth >= 1240,
   agentBusy: false,
-  snowEnabled:
-    localStorage.getItem("bsh_snow") !== null
-      ? localStorage.getItem("bsh_snow") === "1"
-      : !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-  compactDensity: localStorage.getItem("bsh_density") === "compact",
+  snowEnabled: prefs.flag("bsh_snow", !prefersReducedMotion),
+  sleighEnabled: prefs.flag("bsh_sleigh", !prefersReducedMotion),
+  musicEnabled: prefs.flag("bsh_music", true),
+  musicVolume: Math.min(100, Math.max(5, Number(prefs.get("bsh_music_volume")) || 35)),
+  compactDensity: prefs.get("bsh_density") === "compact",
   authEnabled: false,
   staticDemo: false,
   draggedPlanId: null,
@@ -76,6 +100,8 @@ const DEFAULT_PLAN_CATEGORIES = ["Dev", "Design", "Work", "Study", "Personal"];
 let projectDetailReqSeq = 0;
 let calendarMonthReqSeq = 0;
 let syncSnowfallLoop = () => {};
+let syncSleighLoop = () => {};
+let syncMusic = () => {};
 let lastFocusedBeforeModal = null;
 let pendingConfirmResolver = null;
 
@@ -299,9 +325,23 @@ function closeAllMenus() {
 function applyPreferences() {
   document.body.classList.toggle("snow-off", !state.snowEnabled);
   document.body.classList.toggle("density-compact", state.compactDensity);
-  $("#snow-state-label").textContent = state.snowEnabled ? "On" : "Off";
-  $("#density-state-label").textContent = state.compactDensity ? "Compact" : "Standard";
+  const setSwitch = (name, on, detail) => {
+    $(`#btn-toggle-${name}`).setAttribute("aria-checked", String(on));
+    $(`#${name}-state-label`).textContent = detail;
+  };
+  setSwitch("sleigh", state.sleighEnabled, state.sleighEnabled ? "Flying past" : "Off");
+  setSwitch("snow", state.snowEnabled, state.snowEnabled ? "On" : "Off");
+  setSwitch("density", state.compactDensity, state.compactDensity ? "On" : "Off");
+  setSwitch("music", state.musicEnabled, state.musicEnabled ? "On" : "Off");
+  const quick = $("#btn-music-quick");
+  quick.setAttribute("aria-pressed", String(state.musicEnabled));
+  quick.title = state.musicEnabled ? "Turn background music off" : "Turn background music on";
+  $("#music-volume").value = state.musicVolume;
+  $("#music-volume").disabled = !state.musicEnabled;
+  $("#music-volume-label").textContent = `${state.musicVolume}%`;
   syncSnowfallLoop();
+  syncSleighLoop();
+  syncMusic();
 }
 
 async function refreshAll() {
@@ -333,6 +373,7 @@ async function refreshAll() {
     state.calendarProjectFilter = null;
   }
 
+  renderSkyBand();
   renderSummary();
   renderProjectsList();
   await Promise.all([loadSelectedProjectDetail(), loadCalendarMonth()]);
@@ -340,6 +381,50 @@ async function refreshAll() {
   renderMilestoneTracker();
   renderGoals();
   syncContextIndicators();
+}
+
+/* ==================== OPEN SKY BAND ==================== */
+function toDateKey(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
+    d.getDate()
+  ).padStart(2, "0")}`;
+}
+
+function renderSkyBand() {
+  const now = new Date();
+  const today = toDateKey(now);
+  $("#sky-date").textContent = now.toLocaleDateString("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  });
+
+  const next = state.allPlans
+    .filter((p) => p.is_milestone && p.status !== "Done" && p.date >= today)
+    .sort((a, b) => a.date.localeCompare(b.date))[0];
+  const when = $("#sky-when");
+  when.hidden = !next;
+  if (!next) {
+    $("#sky-title").textContent = "No milestones ahead";
+    return;
+  }
+  const days = Math.round(
+    (new Date(`${next.date}T00:00:00`) - new Date(`${today}T00:00:00`)) / 86400000
+  );
+  const distance = days === 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`;
+  $("#sky-title").textContent = next.title;
+  when.textContent = `Next milestone, ${distance}`;
+  when.dataset.date = next.date;
+}
+
+async function jumpToDate(dateStr) {
+  state.calendarYear = Number(dateStr.slice(0, 4));
+  state.calendarMonth = Number(dateStr.slice(5, 7));
+  state.selectedDate = dateStr;
+  state.flashDate = dateStr;
+  switchView("calendar");
+  await loadCalendarMonth();
 }
 
 /* ==================== TELEMETRY SUMMARY & PROJECTS ==================== */
@@ -1000,7 +1085,7 @@ function renderCalendarGrid() {
       mobileDots.push(`<span class="cal-mobile-dot" style="background:#fb7185"></span>`);
     }
 
-    const visiblePlans = dayPlans.slice(0, Math.max(0, 3 - chips.length));
+    const visiblePlans = dayPlans.slice(0, Math.max(0, (holiday ? 2 : 3) - chips.length));
     for (const item of visiblePlans) {
       const proj = item.project_id ? getProjectById(item.project_id) : null;
       const color = safeColor(proj ? proj.color : "#38bdf8");
@@ -1056,16 +1141,17 @@ function renderCalendarGrid() {
         <div class="cal-cell-head">
           <div style="display:flex;align-items:center;gap:4px;min-width:0">
             <span class="cal-day-num ${dayClass}">${day}</span>
-            ${
-              holiday
-                ? `<span class="cal-holiday-label" title="${escapeHtml(
-                    holiday.name
-                  )}">${escapeHtml(holiday.name)}</span>`
-                : achPill
-            }
+            ${achPill}
           </div>
           <button type="button" class="cal-quick-add" data-quick-add-date="${dateStr}" title="Quick add on ${dateStr}">+</button>
         </div>
+        ${
+          holiday
+            ? `<span class="cal-holiday-label" title="${escapeHtml(holiday.name)}">${escapeHtml(
+                holiday.name
+              )}</span>`
+            : ""
+        }
         ${chips.join("")}
         ${mobileDots.length > 0 ? `<div class="cal-mobile-dots">${mobileDots.join("")}</div>` : ""}
         ${
@@ -1241,28 +1327,26 @@ function renderRoadmap() {
           const pct = dateToYearPercent(m.date);
           if (pct === null) return "";
           const doneCls = m.status === "Done" ? "ms-done" : "";
-          return `<div class="roadmap-milestone-dot ${doneCls}" style="left:${pct}%" data-jump-date="${m.date}" title="★ ${m.date} ${escapeHtml(
-            m.title
-          )} (${PLAN_STATUS_LABELS[m.status]})"></div>`;
+          const label = `${m.date} ${m.title} (${PLAN_STATUS_LABELS[m.status]})`;
+          return `<button type="button" class="roadmap-milestone-dot ${doneCls}" style="left:${pct}%" data-jump-date="${
+            m.date
+          }" title="★ ${escapeHtml(label)}" aria-label="Milestone ${escapeHtml(label)}"></button>`;
         })
         .join("");
 
       return `
         <div class="roadmap-row">
-          <div class="roadmap-row-label" data-jump-project="${p.id}">
+          <button type="button" class="roadmap-row-label" data-jump-project="${p.id}">
             <strong><span style="color:${color}">[${escapeHtml(
         p.code
       )}]</span> ${escapeHtml(p.name)}</strong>
-            <span>${p.start_date || "TBD"} ~ ${p.target_date || "TBD"} · ${
-        p.completion_rate
-      }%</span>
-          </div>
+            <span>${p.start_date || "TBD"} ~ ${p.target_date || "TBD"} · ${p.completion_rate}% (${
+        p.done_count
+      }/${p.total_plans})</span>
+          </button>
           <div class="roadmap-track">
             <div class="roadmap-bar" style="left:${left}%;width:${width}%;--bar-color:${color}">
               <div class="roadmap-bar-fill" style="width:${p.completion_rate}%"></div>
-              <span class="roadmap-bar-text">${p.completion_rate}% (${p.done_count}/${
-        p.total_plans
-      })</span>
             </div>
             ${dots}
           </div>
@@ -1301,13 +1385,7 @@ function renderRoadmap() {
 
   container.querySelectorAll("[data-jump-date]").forEach((el) => {
     el.addEventListener("click", async () => {
-      const dateStr = el.dataset.jumpDate;
-      state.calendarYear = Number(dateStr.slice(0, 4));
-      state.calendarMonth = Number(dateStr.slice(5, 7));
-      state.selectedDate = dateStr;
-      state.flashDate = dateStr;
-      switchView("calendar");
-      await loadCalendarMonth();
+      await jumpToDate(el.dataset.jumpDate);
     });
   });
 }
@@ -1370,13 +1448,7 @@ function renderMilestoneTracker() {
 
   grid.querySelectorAll("[data-ms-jump]").forEach((btn) => {
     btn.addEventListener("click", async () => {
-      const d = btn.dataset.msJump;
-      state.calendarYear = Number(d.slice(0, 4));
-      state.calendarMonth = Number(d.slice(5, 7));
-      state.selectedDate = d;
-      state.flashDate = d;
-      switchView("calendar");
-      await loadCalendarMonth();
+      await jumpToDate(btn.dataset.msJump);
     });
   });
 
@@ -1515,7 +1587,7 @@ function appendAgentMessage(role, htmlText, cards = [], meta = {}) {
     const metaEl = document.createElement("div");
     metaEl.className = "msg-meta";
     metaEl.innerHTML = `${
-      meta.mutated ? `<span class="msg-mutated-badge">Saved to DB ✓</span>` : ""
+      meta.mutated ? `<span class="msg-mutated-badge">Saved ✓</span>` : ""
     }${timeStr ? `<span>${timeStr}</span>` : ""}`;
     row.appendChild(metaEl);
   }
@@ -1550,12 +1622,7 @@ function appendAgentMessage(role, htmlText, cards = [], meta = {}) {
         if (c.prompt_action) {
           await sendAgentPrompt(c.prompt_action);
         } else if (c.date && c.kind !== "project") {
-          state.calendarYear = Number(c.date.slice(0, 4));
-          state.calendarMonth = Number(c.date.slice(5, 7));
-          state.selectedDate = c.date;
-          state.flashDate = c.date;
-          switchView("calendar");
-          await loadCalendarMonth();
+          await jumpToDate(c.date);
           if (window.innerWidth < 1240) setAgentOpen(false);
         } else if (c.project_id) {
           state.selectedProjectId = c.project_id;
@@ -1741,7 +1808,7 @@ function initAgentWelcome() {
   $("#agent-messages").innerHTML = "";
   appendAgentMessage(
     "assistant",
-    "Hi! I'm **Blue Hat Agent**, built for **hack-mas 2026 → 2027**. Ask me in English or Korean to schedule tasks, create recurring sprints, shift dates in bulk, search plans, or find open weekdays.",
+    "Hi! I'm **Blue Hat Agent**, built for **hack-mas 2026 → 2027**. Ask me in plain English to schedule tasks, create recurring sprints, shift dates in bulk, search plans, or find open weekdays.",
     [
       {
         kind: "summary",
@@ -1897,6 +1964,257 @@ function initSnowfall() {
   window.addEventListener("resize", resize);
   document.addEventListener("visibilitychange", syncSnowfallLoop);
   applyPreferences();
+}
+
+/* ==================== SANTA SLEIGH ==================== */
+/** Flies the 12-frame sleigh across the sky, behind every panel, one pass after another. */
+function initSleigh() {
+  const canvas = $("#sleigh-canvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const FRAME = { w: 900, h: 276, cols: 3, count: 12, fps: 14 };
+  // Rudolph's nose in each frame, in frame pixels
+  const NOSE = [
+    [38, 112], [39, 110], [42, 105], [46, 97], [50, 91], [49, 89],
+    [48, 87], [46, 86], [42, 86], [34, 93], [30, 102], [32, 108],
+  ];
+  const sheet = new Image();
+  let ready = false;
+  let vw = 0;
+  let vh = 0;
+  let dpr = 1;
+  let rafId = null;
+  let waitId = null;
+  let last = 0;
+  let pass = null;
+  let passes = 0;
+  let dust = [];
+
+  function resize() {
+    vw = window.innerWidth;
+    vh = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    canvas.width = Math.round(vw * dpr);
+    canvas.height = Math.round(vh * dpr);
+  }
+
+  function startPass() {
+    const band = $("#sky-band").getBoundingClientRect();
+    const bandVisible = band.bottom > 90;
+    // Most passes cross the open band. The others roam lower and farther away.
+    const inBand = bandVisible && passes % 3 !== 2;
+    const depth = inBand ? 1 : 0.55 + Math.random() * 0.35;
+    const full = Math.min(680, Math.max(300, vw * 0.36));
+    const width = Math.min(full, inBand ? band.height * 3.3 : full) * depth;
+    const height = (width * FRAME.h) / FRAME.w;
+    const y = inBand
+      ? band.top + band.height * 0.46
+      : vh * (0.2 + Math.random() * 0.45) + height / 2;
+    pass = {
+      dir: passes % 2 === 0 ? -1 : 1,
+      width,
+      height,
+      y,
+      swing: inBand ? Math.min(14, band.height * 0.07) : vh * 0.07,
+      waves: 1.4 + Math.random() * 1.2,
+      phase: Math.random() * Math.PI * 2,
+      speed: Math.max(95, width * 0.27),
+      travelled: 0,
+      clock: 0,
+    };
+    passes += 1;
+  }
+
+  function drawDust(dt) {
+    dust = dust.filter((p) => (p.life -= dt) > 0);
+    ctx.globalCompositeOperation = "lighter";
+    for (const p of dust) {
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 7 * dt;
+      const a = Math.min(1, p.life / p.span) * (0.55 + 0.45 * Math.sin(p.life * 18 + p.seed));
+      ctx.fillStyle = `rgba(255, ${p.tone}, 132, ${Math.max(0, a).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalCompositeOperation = "source-over";
+  }
+
+  function drawSleigh(dt) {
+    const p = pass;
+    const span = vw + p.width * 1.2;
+    p.travelled += p.speed * dt;
+    p.clock += dt;
+    const t = p.travelled / span;
+    if (t >= 1) {
+      pass = null;
+      return;
+    }
+    const along = -p.width * 0.6 + p.travelled;
+    const x = p.dir < 0 ? vw - along : along;
+    const wave = p.phase + t * Math.PI * 2 * p.waves;
+    const y = p.y + Math.sin(wave) * p.swing;
+    const slope = (Math.cos(wave) * p.swing * Math.PI * 2 * p.waves) / span;
+    const k = p.width / FRAME.w;
+    const f = Math.floor(p.clock * FRAME.fps) % FRAME.count;
+
+    ctx.save();
+    ctx.translate(x, y);
+    // The art faces left, so a pass to the right is mirrored.
+    ctx.scale(p.dir < 0 ? 1 : -1, 1);
+    ctx.rotate(-Math.atan(slope));
+    ctx.drawImage(
+      sheet,
+      (f % FRAME.cols) * FRAME.w,
+      Math.floor(f / FRAME.cols) * FRAME.h,
+      FRAME.w,
+      FRAME.h,
+      -p.width / 2,
+      -p.height / 2,
+      p.width,
+      p.height
+    );
+    const nx = NOSE[f][0] * k - p.width / 2;
+    const ny = NOSE[f][1] * k - p.height / 2;
+    const glowR = p.width * (0.05 + 0.008 * Math.sin(p.clock * 5));
+    const glow = ctx.createRadialGradient(nx, ny, 0, nx, ny, glowR);
+    glow.addColorStop(0, "rgba(255, 70, 50, 0.85)");
+    glow.addColorStop(0.35, "rgba(255, 50, 40, 0.3)");
+    glow.addColorStop(1, "rgba(255, 40, 40, 0)");
+    ctx.globalCompositeOperation = "lighter";
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(nx, ny, glowR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    if (dust.length < 90 && Math.random() < dt * 34) {
+      const life = 1.4 + Math.random() * 1.8;
+      dust.push({
+        x: x - p.dir * p.width * (0.3 + Math.random() * 0.17),
+        y: y + p.height * (0.36 + Math.random() * 0.1),
+        vx: -p.dir * (6 + Math.random() * 16),
+        vy: Math.random() * 8 - 3,
+        r: (0.5 + Math.random() * 1.3) * (p.width / 560),
+        tone: 190 + Math.floor(Math.random() * 50),
+        seed: Math.random() * 6,
+        life,
+        span: life,
+      });
+    }
+  }
+
+  function tick(now) {
+    // a frame can carry a timestamp from just before run()
+    const dt = Math.min(0.05, Math.max(0, (now - last) / 1000 || 0));
+    last = now;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, vw, vh);
+    drawDust(dt);
+    if (pass) drawSleigh(dt);
+    if (pass || dust.length > 0) {
+      rafId = requestAnimationFrame(tick);
+      return;
+    }
+    rafId = null;
+    waitId = setTimeout(run, 2500 + Math.random() * 3500);
+  }
+
+  function run() {
+    waitId = null;
+    if (!pass) startPass();
+    last = performance.now();
+    rafId = requestAnimationFrame(tick);
+  }
+
+  syncSleighLoop = () => {
+    if (state.sleighEnabled && !sheet.src) {
+      sheet.src = "scene/sleigh.webp";
+      sheet.onload = () => {
+        ready = true;
+        syncSleighLoop();
+      };
+    }
+    if (state.sleighEnabled && ready && !document.hidden) {
+      if (rafId === null && waitId === null) run();
+      return;
+    }
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    if (waitId !== null) clearTimeout(waitId);
+    rafId = null;
+    waitId = null;
+    if (!state.sleighEnabled) {
+      pass = null;
+      dust = [];
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  };
+
+  resize();
+  window.addEventListener("resize", () => {
+    resize();
+    pass = null;
+  });
+  document.addEventListener("visibilitychange", syncSleighLoop);
+}
+
+/* ==================== BACKGROUND MUSIC ==================== */
+/** Browsers only allow sound after a click or key press, so playback starts there. */
+function initMusic() {
+  const GESTURES = ["pointerup", "keydown"];
+  let audio = null;
+  let unlocked = false;
+  let fadeId = null;
+
+  const targetVolume = () => (state.musicVolume / 100) ** 1.6;
+
+  function fadeIn() {
+    clearInterval(fadeId);
+    audio.volume = 0;
+    fadeId = setInterval(() => {
+      audio.volume = Math.min(targetVolume(), audio.volume + targetVolume() / 24);
+      if (audio.volume >= targetVolume()) clearInterval(fadeId);
+    }, 60);
+  }
+
+  syncMusic = () => {
+    if (!state.musicEnabled || document.hidden) {
+      clearInterval(fadeId);
+      audio?.pause();
+      return;
+    }
+    if (!unlocked) return;
+    if (!audio) {
+      audio = new Audio("audio/winter-night.mp3");
+      audio.loop = true;
+      audio.volume = 0;
+    }
+    if (!audio.paused) {
+      clearInterval(fadeId);
+      audio.volume = targetVolume();
+      return;
+    }
+    audio.play().then(fadeIn, () => {
+      // still blocked: wait for the next click or key press
+      unlocked = false;
+      listen();
+    });
+  };
+
+  function unlock() {
+    GESTURES.forEach((name) => document.removeEventListener(name, unlock, true));
+    unlocked = true;
+    syncMusic();
+  }
+
+  function listen() {
+    GESTURES.forEach((name) => document.addEventListener(name, unlock, true));
+  }
+
+  listen();
+  document.addEventListener("visibilitychange", () => syncMusic());
 }
 
 /* ==================== MODALS & NAVIGATION ==================== */
@@ -2091,7 +2409,7 @@ function bindEvents() {
     const btn = $(btnSel);
     const dd = $(menuSel);
     const getItems = () =>
-      Array.from(dd.querySelectorAll('[role="menuitem"]:not(.hidden)'));
+      Array.from(dd.querySelectorAll('[role^="menuitem"]:not(.hidden)'));
 
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -2117,6 +2435,7 @@ function bindEvents() {
         }
         return;
       }
+      if (e.target instanceof HTMLInputElement && e.key !== "Escape") return;
       const items = getItems();
       const idx = items.indexOf(document.activeElement);
       if (e.key === "ArrowDown") {
@@ -2151,31 +2470,42 @@ function bindEvents() {
     }
   });
 
+  // Switches keep the menu open so that several settings can be changed in one go.
+  $("#btn-toggle-sleigh").addEventListener("click", () => {
+    state.sleighEnabled = !state.sleighEnabled;
+    prefs.set("bsh_sleigh", state.sleighEnabled ? "1" : "0");
+    applyPreferences();
+  });
   $("#btn-toggle-snow").addEventListener("click", () => {
     state.snowEnabled = !state.snowEnabled;
-    localStorage.setItem("bsh_snow", state.snowEnabled ? "1" : "0");
+    prefs.set("bsh_snow", state.snowEnabled ? "1" : "0");
     applyPreferences();
-    closeAllMenus();
-    showToast(state.snowEnabled ? "Winter snowfall enabled." : "Winter snowfall paused.");
   });
-
   $("#btn-toggle-density").addEventListener("click", () => {
     state.compactDensity = !state.compactDensity;
-    localStorage.setItem("bsh_density", state.compactDensity ? "compact" : "standard");
+    prefs.set("bsh_density", state.compactDensity ? "compact" : "standard");
     applyPreferences();
-    closeAllMenus();
-    showToast(state.compactDensity ? "Switched to compact density." : "Switched to standard density.");
   });
+  const toggleMusic = () => {
+    state.musicEnabled = !state.musicEnabled;
+    prefs.set("bsh_music", state.musicEnabled ? "1" : "0");
+    applyPreferences();
+  };
+  $("#btn-toggle-music").addEventListener("click", toggleMusic);
+  $("#btn-music-quick").addEventListener("click", toggleMusic);
+  $("#music-volume").addEventListener("input", (e) => {
+    state.musicVolume = Number(e.target.value);
+    prefs.set("bsh_music_volume", String(state.musicVolume));
+    applyPreferences();
+  });
+
+  $("#sky-when").addEventListener("click", (e) => jumpToDate(e.currentTarget.dataset.date));
 
   $("#btn-open-shortcuts").addEventListener("click", () => openModal("modal-shortcuts"));
 
   $("#btn-toggle-agent").addEventListener("click", () => {
     setAgentOpen(!state.agentOpen);
     if (state.agentOpen) $("#agent-input").focus();
-  });
-  $("#agent-fab").addEventListener("click", () => {
-    setAgentOpen(true);
-    $("#agent-input").focus();
   });
   $("#mobile-open-agent").addEventListener("click", () => {
     setAgentOpen(true);
@@ -2241,17 +2571,24 @@ function bindEvents() {
       ) {
         throw new Error("Invalid Blue Santa hat JSON backup format.");
       }
+      const ok = await confirmAction({
+        title: "Restore Backup",
+        message: `Replace everything in this workspace with "${file.name}"?\n(${backup.projects.length} projects, ${backup.plans.length} tasks, ${backup.goals.length} goals)`,
+        confirmLabel: "Replace All",
+      });
+      if (!ok) return;
       const res = await api("/api/import/json?mode=replace", {
         method: "POST",
         body: JSON.stringify(backup),
       });
       showToast(
-        `Restored: ${res.imported_projects} projects · ${res.imported_plans} plans · ${res.imported_goals} goals`
+        `Restored: ${res.imported_projects} projects · ${res.imported_plans} tasks · ${res.imported_goals} goals`,
+        "success"
       );
       await refreshAll();
       await loadAgentHistory();
     } catch (err) {
-      showToast(`JSON restore failed: ${err.message}`);
+      showToast(`JSON restore failed: ${err.message}`, "error");
     } finally {
       e.target.value = "";
     }
@@ -2382,6 +2719,9 @@ function bindEvents() {
     }
 
     if (isWorkspaceLocked()) {
+      return;
+    }
+    if (topModal && e.key !== "Escape") {
       return;
     }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
@@ -2734,7 +3074,7 @@ async function bootstrapWorkspace() {
 
 function initRainbowClickEffect() {
   const TARGET_SEL =
-    ".nav-tab, .mobile-nav-btn, .dropdown-item, .btn, .mini-btn, .icon-btn, .quick-chip, .pill, .proj-filter-chip, .toggle-chip, .month-btn, .project-card, .cal-cell:not(.empty), .agent-card, .agent-fab";
+    ".nav-tab, .mobile-nav-btn, .dropdown-item, .btn, .mini-btn, .icon-btn, .quick-chip, .pill, .proj-filter-chip, .toggle-chip, .month-btn, .project-card, .cal-cell:not(.empty), .agent-card";
 
   const triggerSpin = (node) => {
     if (!node || !(node instanceof HTMLElement)) return;
@@ -2790,7 +3130,20 @@ function initRainbowClickEffect() {
   );
 }
 
+/** Returns null when no Blue Santa hat server answers, as on GitHub Pages. */
+async function fetchAuthStatus() {
+  try {
+    const res = await fetch("/api/auth/status", { credentials: "same-origin" });
+    const type = (res.headers.get("content-type") || "").toLowerCase();
+    return res.ok && type.includes("application/json") ? await res.json() : null;
+  } catch {
+    return null;
+  }
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
+  initSleigh();
+  initMusic();
   initSnowfall();
   initVoiceInput();
   initKanbanDropZones();
@@ -2812,29 +3165,23 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   const forceDemo = new URLSearchParams(window.location.search).get("demo") === "1";
-  try {
-    if (forceDemo) {
-      throw new Error("Forced static demo");
+  const auth = forceDemo ? null : await fetchAuthStatus();
+  if (!auth) {
+    if (!window.BlueHatDemo) {
+      showToast("The Blue Santa hat server cannot be reached.", "error");
+      return;
     }
-    const authRes = await fetch("/api/auth/status", { credentials: "same-origin" });
-    const ct = (authRes.headers.get("content-type") || "").toLowerCase();
-    if (!authRes.ok || !ct.includes("application/json")) {
-      throw new Error("Backend API unavailable");
-    }
-    const authData = await authRes.json();
-    state.authEnabled = Boolean(authData.auth_enabled);
-    if (authData.auth_enabled && !authData.authenticated) {
+    state.staticDemo = true;
+  } else {
+    state.authEnabled = Boolean(auth.auth_enabled);
+    if (auth.auth_enabled && !auth.authenticated) {
       showAuthOverlay();
       return;
     }
+  }
+  try {
     await bootstrapWorkspace();
   } catch (err) {
-    if (window.BlueHatDemo) {
-      state.staticDemo = true;
-      await bootstrapWorkspace();
-      showToast("Running in GitHub Pages Static Demo mode (localStorage).", "info");
-    } else {
-      showToast(`Failed to load initial data: ${err.message}`, "error");
-    }
+    showToast(`Failed to load the workspace: ${err.message}`, "error");
   }
 });

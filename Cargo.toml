@@ -1,6 +1,6 @@
 [package]
 name = "blue-santa-hat"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2021"
 description = "Self-hosted Rust (Axum + SQLite) project, Kanban & 2026-2027 calendar studio with Blue Hat natural-language agent"
 license = "Apache-2.0"

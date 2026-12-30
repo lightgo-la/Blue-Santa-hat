@@ -13,8 +13,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
       - uses: Swatinem/rust-cache@v2
+      - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo test --locked
+      - name: Compare the browser demo with the server
+        env:
+          PORT: "3987"
+          DATABASE_URL: sqlite:///tmp/parity.db
+          RUST_LOG: warn
+        run: |
+          cargo build --locked
+          target/debug/blue-santa-hat &
+          curl --retry 30 --retry-delay 1 --retry-connrefused -fsS http://127.0.0.1:3987/api/health
+          node tools/demo-parity.mjs http://127.0.0.1:3987
 
   docker:
     name: Build & Push GHCR Image

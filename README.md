@@ -1,77 +1,81 @@
-# Blue Santa hat (`hack-mas 2026` · Devfolio)
+# Blue Santa hat
 
-> **Code. Create. Celebrate.** — Built for **[hack-mas](https://devfolio.co)** (Dec 30–31, 2026 · Presented by **jsmyn.labs**).
+A winter project and calendar studio, written in Rust. You type what you want in plain English, and the **Blue Hat Agent** schedules, moves, finds and summarises it. It covers December 2026 and all of 2027, so a hackathon sprint can turn into a plan for the year.
 
-**Blue Santa hat** is a self-hosted, full-stack **project & calendar studio** written in **Rust (`Axum` + `SQLite` via `sqlx`)** with a zero-build glassmorphic frontend and **Blue Hat Agent** — a 0ms deterministic natural-language assistant (with optional Gemini / OpenAI hybrid LLM fallback) that bridges your **Dec 30–31, 2026 `hack-mas` build sprint** straight into a full **2027 roadmap**.
+Built for **hack-mas 2026** (Dec 30–31, 2026, presented by **jsmyn.labs** on Devfolio).
 
-- **Interactive Static Demo (GitHub Pages)**: https://lightgo-la.github.io/Blue-Santa-hat/ *(runs in-browser via `localStorage` fallback for instant judging)*
+**[Open the live demo](https://lightgo-la.github.io/Blue-Santa-hat/)**. It runs entirely in your browser and needs no sign-up.
 
----
+![Project hub with the winter scene](docs/screenshots/projects-hub.jpg)
 
-## Screenshots
+| Calendar | Roadmap and goals |
+| --- | --- |
+| ![Calendar](docs/screenshots/calendar-view.jpg) | ![Roadmap](docs/screenshots/roadmap-goals.jpg) |
 
-### Project Portfolio, Telemetry & Blue Hat Agent
-![Project Portfolio and Blue Hat Agent](docs/screenshots/projects-hub.png)
+## What it does
 
-### Interactive 13-Month Calendar (`Dec '26` → `Dec 2027`)
-![Interactive Calendar View](docs/screenshots/calendar-view.png)
+**Plain-English commands.** Press `Ctrl+K` and type. The rule-based engine runs locally, so it needs no API key and sends nothing to a third party.
 
-### Annual Roadmap & Milestone Tracker
-![Annual Roadmap and Key Milestone Tracker](docs/screenshots/roadmap-goals.png)
+| You type | It does |
+| --- | --- |
+| `Add milestone Final Review for BSH on March 15` | Creates the milestone and opens that date |
+| `Add weekly standup 4 times for BSH starting Jan 5` | Creates four recurring tasks |
+| `Push all March plans back 1 week` | Moves every March task in one transaction |
+| `Recommend free weekdays in February` | Skips weekends, holidays and busy days |
+| `Mark Article 2 as done` | Finds the task by name and updates it |
+| `Briefing on all projects` | Summarises progress and the next milestones |
 
----
+Commands are in English. You can set `GEMINI_API_KEY` or `OPENAI_API_KEY` to have a language model answer the prompts that the rules do not cover.
 
-## Key Features
+**Projects.** Progress rings, milestone gates, a drag-and-drop Kanban board, quick add and live filtering.
 
-- **hack-mas '26 → 2027 Continuity**
-  - Dedicated **Dec '26** calendar & timeline slot alongside all 12 months of **2027** (`/api/calendar/2026/12` and `/api/calendar/2027/:month`), plus backward-compatible `/api/2027/*` endpoints.
-  - Seeded **hack-mas 2026 Sprint (`HACK`)** project bridging end-of-year hackathon milestones into 2027 deliverables.
-- **Blue Hat Agent (Bilingual EN/KO Natural Language Assist)**
-  - `OnceLock`-cached deterministic regex engine for instant local execution + optional **Hybrid LLM mode (`GEMINI_API_KEY` / `OPENAI_API_KEY`)**.
-  - Persistent SQLite chat history (`GET/DELETE /api/agent/history`), spotlight command bar (`Ctrl+K`), responsive dock / drawer / bottom sheet, and Web Speech voice input.
-  - Example commands:
-    - Single & milestone tasks: `"Add milestone Final Review for BSH on March 15"`
-    - Recurring tasks: `"Add weekly standup 4 times for BSH starting Jan 5"`
-    - Transactional batch date shift: `"Push all March plans back 1 week"`
-    - Keyword search: `"Search: Demo"`
-    - Open weekday finder & briefings: `"Recommend free weekdays in February"`, `"Briefing on all projects"`
-- **Project Hub, Kanban & Annual Roadmap**
-  - Single-query aggregate project portfolio with SVG progress rings and milestone gate indicators.
-  - HTML5 drag-and-drop **Kanban board** (`Planned`, `InProgress`, `Done`), live filtering, and inline quick-add.
-  - **13-month Roadmap** (`Dec '26` + `Q1–Q4 2027`), Key Milestone Tracker, and interactive Quarterly/Annual KPI Goals.
-- **Portability, Security & Self-Hosting**
-  - **RFC 5545 `.ics` calendar export** (standard iCalendar format supported by major calendar apps) and **full JSON backup/restore**.
-  - Optional `APP_PASSWORD` lock screen with PBKDF-stretched verification, HMAC-signed `HttpOnly` cookies, token revocation on logout, and login rate limiting.
-  - `ALLOWED_ORIGINS` CORS configuration, `/api/health`, graceful shutdown, multi-stage `Dockerfile`, and `docker-compose.yml`.
+**Calendar and roadmap.** Thirteen months, Korean public holidays, project due dates, a yearly timeline, and quarterly goals with sliders.
 
----
+**Your data stays yours.** Everything is in one SQLite file. Export an RFC 5545 `.ics` calendar or a full JSON backup, and restore it later. An optional password locks the workspace.
 
-## Local Development
+**A winter scene.** Santa's sleigh crosses the sky behind your work, led by Rudolph. The tree lights twinkle and the hearth burns. Music starts with your first click. The settings menu can turn off the sleigh, the snow and the music, and `prefers-reduced-motion` is respected.
 
-```powershell
+## Run it
+
+```bash
 cargo run
 ```
 
-Open `http://127.0.0.1:3000` in your browser.
+Then open <http://127.0.0.1:3000>. Or use Docker:
 
-To run the full automated test suite (unit tests, integration tests, QA & QC fuzz/property suites):
-
-```powershell
-cargo test
-```
-
----
-
-## Docker / NAS Self-Hosting
-
-```powershell
+```bash
 docker compose up -d --build
 ```
 
-See [.env.example](.env.example) for environment variable configuration (`HOST`, `PORT`, `DATABASE_URL`, `APP_PASSWORD`, `APP_SESSION_SECRET`, `COOKIE_SECURE`, `ALLOWED_ORIGINS`, `GEMINI_API_KEY`, `OPENAI_API_KEY`).
+A Windows build is attached to every [release](https://github.com/lightgo-la/Blue-Santa-hat/releases). `render.yaml` deploys to Render.
 
----
+All settings are described in [.env.example](.env.example). Set `APP_PASSWORD` before you expose the server to the internet.
 
-## License & Open-Source Compliance
+## Tests
 
-Distributed under the **[Apache License, Version 2.0](LICENSE)**. See [NOTICE](NOTICE) for third-party open-source and asset attributions. All Rust crate dependencies are verified permissive open-source (`MIT` / `Apache-2.0` / `BSD` / `ISC` / `Unicode-3.0`), and all icons and UI graphics are original vector works.
+```bash
+cargo test
+```
+
+This runs the unit and API tests, a 1,000-case scenario suite and a 10,000-case fuzz suite.
+
+The browser demo is a JavaScript port of the server. `tools/demo-parity.mjs` sends the same 160 prompts and 36 API requests to both and fails if any answer differs. CI runs it on every push. It replaces the data of the server it talks to, so point it at a throwaway database:
+
+```bash
+DATABASE_URL=sqlite://parity.db PORT=3987 cargo run
+node tools/demo-parity.mjs http://127.0.0.1:3987
+```
+
+## How it is built
+
+| Part | Technology |
+| --- | --- |
+| Server | Rust, Axum 0.7, Tokio, SQLite through `sqlx` 0.8 with versioned migrations |
+| Agent | Cached regular expressions, with an optional Gemini or OpenAI fallback |
+| Frontend | Plain HTML, CSS and JavaScript, with no build step |
+| Scene | Blender renders from CC0 assets, see [tools/scene](tools/scene) |
+| Delivery | Docker, GHCR image, GitHub Actions, GitHub Pages demo |
+
+## License
+
+[Apache License 2.0](LICENSE). The background music and the CC0 sources of the scene are described in [NOTICE](NOTICE).

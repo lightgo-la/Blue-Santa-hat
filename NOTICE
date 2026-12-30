@@ -7,8 +7,30 @@ You may obtain a copy of the License at
 
     http://www.apache.org/licenses/LICENSE-2.0
 
-Third-Party & Asset Notices:
-- All source code, inline SVG UI icons, and Blue Santa hat brand artwork in `static/` and `assets/` are original works distributed under Apache-2.0.
-- Web typography references `Inter` (SIL Open Font License 1.1) with standard system sans-serif fallbacks.
-- All Rust crate dependencies (`axum`, `tokio`, `sqlx`, `serde`, `chrono`, `uuid`, `regex`, `reqwest`, `tower-http`, `sha2`, `hex`, `tracing`) are distributed under permissive open-source licenses (`MIT`, `Apache-2.0`, `BSD`, `ISC`, `Unicode-3.0`, `Zlib`).
-- Calendar export implements the open IETF RFC 5545 (iCalendar) specification.
+Third-party and asset notices
+-----------------------------
+
+Source code, inline SVG icons and the Blue Santa hat emblem are original works
+under Apache-2.0.
+
+Winter scene (static/scene/): original Blender renders. They use these sources,
+all released under CC0 1.0 (public domain dedication):
+- Poly Haven (https://polyhaven.com): fir_sapling_medium, pine_bark,
+  church_bricks_03, japanese_stone_wall, dark_wooden_planks, velour_velvet,
+  knitted_fleece, stierberg_sunrise, rogland_clear_night, snowy_hillside
+- Quaternius (https://poly.pizza): "Stag"
+
+Background music (static/audio/winter-night.mp3): generated with ElevenLabs
+Music. It is NOT covered by the Apache License. Its use is subject to the
+ElevenLabs terms (https://elevenlabs.io/terms-of-use). Replace or remove the
+file if you redistribute this project under other terms.
+
+Typeface: Inter, SIL Open Font License 1.1, loaded from Google Fonts with system
+sans-serif fallbacks.
+
+Rust dependencies are listed in Cargo.lock. Their licenses are permissive (MIT,
+Apache-2.0, BSD, ISC, Zlib, BSL-1.0, Unicode-3.0, Unlicense), except for the
+Mozilla root certificate data in `webpki-roots`, which is under
+CDLA-Permissive-2.0.
+
+Calendar export follows IETF RFC 5545 (iCalendar).

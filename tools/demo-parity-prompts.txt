@@ -1,0 +1,161 @@
+# One prompt per line. Used by demo-parity.mjs.
+Add milestone Final Review for BSH on March 15
+Add milestone Final Review for BSH on March 20
+Add weekly standup 4 times for BSH starting Jan 5
+Push all March plans back 1 week
+Recommend free weekdays in February
+Search: Demo
+Briefing on all projects
+Show February holidays
+Show upcoming milestones
+Help
+Briefing on BSH
+Add milestone Devfolio Pitch on Dec 31, 2026
+Set Q1 goal progress to 90%
+Mark Final Review as done
+Mark Blue Santa hat MVP Internal Demo as done
+Add biweekly sync 3 times for RUST starting Feb 1
+Add monthly report 3 times starting Jan 31
+Add milestone Beta Launch for SNOW on March 15th
+Add push notifications task for BSH on Feb 10
+Add holiday party on Dec 24
+Add task prepare slides for demo on Jan 5
+Move BSH plans 3 days earlier
+Add task Write docs tomorrow
+Create project Mobile App code MOB
+Delete task Lunar New Year Family Gathering
+Show March schedule
+Open roadmap
+Show holidays in December 2026
+Recommend free weekdays in December 2026
+Add task find a venue on Jan 5
+What's on January 12?
+Create goal Read 12 books for Q2
+Show BSH status
+hello
+Add milestone Deploy Check for BSH on March 18
+Final rehearsal on Jan 8
+asdf qwer
+Recommend free weekdays in January
+3월 20일 BSH 최종 리뷰 마일스톤 추가
+2월 공휴일 보여줘
+Merry Christmas!
+Add "Dinner with the whole team" on 2/14
+Add task Fix the 'broken' build on 2027-03-09
+Add urgent task Patch server by end of March
+Add low priority task Tidy workflow notes on early April
+Add high priority plan New API spec for RUST on mid May
+Schedule family party every Friday 3 times
+Schedule retro every 2 weeks 5 times starting Feb 3
+Add monthly budget check
+Add task Water plants every month for 6 months starting Jan 10
+Add gym on next Monday
+Add dentist this Thursday
+Add backup day after tomorrow
+Add wrap-up on New Year's Eve
+Add songpyeon baking on Chuseok
+Add gift shopping on Christmas Eve
+Add kickoff milestone for HACK as done
+Add task Review budget for current project on April 2
+Add no project task Call Mum on May 1
+Add step 1/2 of migration on June 3
+Add Feb 30 party
+Add 2027-02-30 party
+Add 2028-01-01 party
+Team dinner March 5
+March 5
+What is on Dec 31?
+Show next month
+Show last month
+Show this month
+Show December
+Show December 2027
+Show December 2026
+Show hack-mas schedule
+Show milestones in March
+Show SNOW schedule in April
+Show RUST plans on June 25
+Open 2027 roadmap
+Show goals
+Open calendar
+All holidays
+Show holidays
+Holidays in April
+Suggest an open day in October
+Recommend free weekdays next month
+Find free days in May
+Find article
+Find all tasks about launch
+search "public release"
+search
+Search: İstanbul
+Push BSH plans back 3 days
+Push all plans back 1 day
+Move all January plans 2 weeks later
+Shift RUST January plans two weeks forward
+Push all December plans back a week
+Postpone Blue Santa hat MVP Internal Demo 3 days
+Move all plans 400 days earlier
+Push all March plans back 0 days
+Push all April plans back 1 week include done
+Move everything
+Create project "Garden Redesign" from March to May in green
+Create a new project called Alpha Launch Pad in purple (planning)
+New project Home Studio Q3 on hold
+Add project X
+Create project
+Create project Website 2027-02-01 to 2027-04-15 code WEB
+New blue project Ocean Notes H2
+Add Q2 goal: Ship Core Architecture
+Add annual goal Run a marathon 10%
+Create Q3 goal "Launch in two regions" for SNOW at 20%
+Set goal progress
+Update Rust series goal to 55%
+Raise workout goal to 140%
+Delete Q4 goal
+Delete goal about beta users
+Remove annual goal unknown thing
+Set Q3 to 33%
+Goal for current project: Write tests
+Mark Axum article as in progress
+Mark Article 2 as planned
+Complete Lunar New Year Family Gathering & Rest
+Finish hack-mas Day 2
+Mark something unrelated as done
+Cancel New Year's Eve Builder Celebration
+Remove SaaS closed beta launch
+Delete April 5 wireframe kickoff
+Delete project BSH
+Delete project Winter
+Please delete the task Article 2
+Can you add a code review for BSH on Feb 3
+Please mark Implement Kanban Board as planned
+set status of Article 2 to in progress
+Show BSH
+Open RUST details
+Project status
+Summary of this project
+Briefing on Winter Productivity SaaS
+Weekly
+Add
+Add task
+new
+[BSH] Write release notes on March 24
+Add task for [SNOW] Interview users - April 8
+Add trust review for RUST on May 4
+Add Blue Santa hat 2027 anniversary party on Dec 25
+Book flights on 7/20
+Log 5k run yesterday
+What can you do?
+Are there any holidays in May?
+How many tasks are in January?
+Is March 26 free?
+Add task 日本語のテスト on March 3
+Add task Émile's café visit on March 4
+Delete Article 3
+Finish hack-mas Day 1
+Mark standup 2/4 as done
+Add milestone called "Beta freeze" for BSH on March 3
+Add 'Quiet day' on 2/20
+Add party on May 32
+Add task for current project

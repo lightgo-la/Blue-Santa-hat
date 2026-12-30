@@ -472,7 +472,7 @@ pub async fn list_projects_overview(
                 ELSE 5
             END,
             COALESCE(p.target_date, '9999-12-31') ASC,
-            p.created_at ASC
+            p.created_at ASC, p.rowid ASC
         "#,
     )
     .fetch_all(pool)
@@ -483,7 +483,7 @@ pub async fn list_projects_overview(
         SELECT id, date, title, category, status, priority, is_milestone, project_id, note
         FROM plans
         WHERE project_id IS NOT NULL AND is_milestone = 1 AND status != 'Done'
-        ORDER BY date ASC, created_at ASC
+        ORDER BY date ASC, created_at ASC, rowid ASC
         "#,
     )
     .fetch_all(pool)
@@ -566,7 +566,7 @@ pub async fn build_project_overview(
         SELECT id, date, title, category, status, priority, is_milestone, project_id, note
         FROM plans
         WHERE project_id = ?1 AND is_milestone = 1 AND status != 'Done'
-        ORDER BY date ASC, created_at ASC
+        ORDER BY date ASC, created_at ASC, rowid ASC
         LIMIT 1
         "#,
     )
@@ -599,7 +599,7 @@ pub async fn build_project_overview(
 
 pub async fn list_raw_projects(pool: &SqlitePool) -> Result<Vec<Project>, sqlx::Error> {
     let rows = sqlx::query(
-        "SELECT id, name, code, color, status, start_date, target_date, description FROM projects ORDER BY created_at ASC",
+        "SELECT id, name, code, color, status, start_date, target_date, description FROM projects ORDER BY created_at ASC, rowid ASC",
     )
     .fetch_all(pool)
     .await?;
@@ -689,7 +689,7 @@ pub async fn list_plans_for_month(
         sql.push_str(" AND is_milestone = 1");
     }
 
-    sql.push_str(" ORDER BY date ASC, is_milestone DESC, created_at ASC");
+    sql.push_str(" ORDER BY date ASC, is_milestone DESC, created_at ASC, rowid ASC");
 
     let mut query = sqlx::query(&sql);
     for b in binds {
@@ -763,7 +763,7 @@ pub async fn list_plans(
         }
     }
 
-    sql.push_str(" ORDER BY date ASC, is_milestone DESC, created_at ASC");
+    sql.push_str(" ORDER BY date ASC, is_milestone DESC, created_at ASC, rowid ASC");
 
     let mut query = sqlx::query(&sql);
     for b in binds {
@@ -903,7 +903,7 @@ pub async fn shift_plans_dates(
         .collect::<Vec<_>>()
         .join(", ");
     let select_sql = format!(
-        "SELECT id, date, title, category, status, priority, is_milestone, project_id, note FROM plans WHERE id IN ({placeholders}) ORDER BY date ASC, created_at ASC"
+        "SELECT id, date, title, category, status, priority, is_milestone, project_id, note FROM plans WHERE id IN ({placeholders}) ORDER BY date ASC, created_at ASC, rowid ASC"
     );
     let mut select_q = sqlx::query(&select_sql);
     for id in plan_ids {
@@ -954,14 +954,14 @@ pub async fn list_goals(
 ) -> Result<Vec<AnnualGoal>, sqlx::Error> {
     let rows = if let Some(pid) = project_id {
         sqlx::query(
-            "SELECT id, quarter, title, progress, project_id, note FROM annual_goals WHERE project_id = ?1 ORDER BY quarter ASC, created_at ASC",
+            "SELECT id, quarter, title, progress, project_id, note FROM annual_goals WHERE project_id = ?1 ORDER BY quarter ASC, created_at ASC, rowid ASC",
         )
         .bind(pid.to_string())
         .fetch_all(pool)
         .await?
     } else {
         sqlx::query(
-            "SELECT id, quarter, title, progress, project_id, note FROM annual_goals ORDER BY quarter ASC, created_at ASC",
+            "SELECT id, quarter, title, progress, project_id, note FROM annual_goals ORDER BY quarter ASC, created_at ASC, rowid ASC",
         )
         .fetch_all(pool)
         .await?

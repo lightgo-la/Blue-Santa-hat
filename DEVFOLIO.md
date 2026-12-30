@@ -1,24 +1,38 @@
-# Devfolio Submission Draft — hack-mas 2026
+# Devfolio submission: hack-mas 2026
 
-> Event: **hack-mas** (Dec 30–31, 2026 · Hosted by **jsmyn.labs** on Devfolio)
+> Event: **hack-mas**, Dec 30–31, 2026, hosted by **jsmyn.labs** on Devfolio
 > Theme: *Code. Create. Celebrate.*
 
-## Project Name
-**Blue Santa hat**
+## Links
+
+- Live demo: https://lightgo-la.github.io/Blue-Santa-hat/
+- Source code: https://github.com/lightgo-la/Blue-Santa-hat
+- Release and Windows build: https://github.com/lightgo-la/Blue-Santa-hat/releases/tag/v0.3.0
+- Demo video: https://github.com/lightgo-la/Blue-Santa-hat/releases/download/v0.3.0/blue-santa-hat-demo.mp4
+
+## Project name
+
+Blue Santa hat
 
 ## Tagline
-A winter-themed Rust + SQLite project & calendar studio with a 0ms natural-language Blue Hat Agent that turns your Dec 30–31 hack-mas sprint into a 2027 roadmap.
 
-## The Problem It Solves
-End-of-year hackathons generate intense creative momentum, yet most projects stall on January 1 because sprint tasks live in scattered sticky notes, chat threads, or heavyweight SaaS tools. **Blue Santa hat** unifies project portfolios, drag-and-drop Kanban boards, milestone gates, quarterly goals, and a 13-month (`Dec '26` → `2027`) calendar into a single lightweight self-hosted studio—complete with a natural-language **Blue Hat Agent** that creates, shifts, searches, and summarizes schedules without cloud lock-in.
+A winter project and calendar studio in Rust that turns plain English into your 2027 plan.
 
-## Challenges We Ran Into
-1. **Deterministic Natural Language Parsing without Latency**: Building a fast `OnceLock`-cached bilingual (English & Korean) parser in Rust that respects word boundaries (e.g., preventing project code `"RUST"` from colliding with `"Trust"`) and Unicode case-folding (`İ`, `Ü`, `ß`).
-2. **Transactional Integrity & Safe Exports**: Ensuring batch date-shifts execute atomically within SQLite transactions, and guaranteeing RFC 5545 line folding (75-octet UTF-8 boundary safe) and CRLF/control-character sanitization in `.ics` exports.
-3. **Zero-Build Responsive Studio**: Crafting an Arctic Aurora glassmorphic workspace (Kanban, 13-month calendar & roadmap, and responsive agent dock/drawer/sheet) using pure HTML/CSS/JS with zero Node/bundler overhead.
+## The problem it solves
 
-## Technologies Used
-- **Backend**: Rust, Axum `0.7`, Tokio, SQLite (`sqlx 0.8` WAL + versioned migrations), `chrono`, `regex`, `sha2`, `tower-http`, `reqwest`
-- **Frontend**: Vanilla JavaScript (ES6+), Semantic HTML5, CSS3 Glassmorphism + HTML5 Canvas snowfall, Web Speech API
-- **AI / Agent**: Deterministic `OnceLock` regex NLP pipeline + optional Hybrid LLM mode (`GEMINI_API_KEY` / `OPENAI_API_KEY`)
-- **Infra & Testing**: Multi-stage Docker + `docker-compose`, RFC 5545 iCalendar export, unit + integration + 1,000-case QA + 10,000-case QC fuzz suites (`cargo test`)
+A hackathon gives a project a burst of energy, and then January arrives. The tasks are spread over sticky notes and chat threads, and the project stops.
+
+Blue Santa hat keeps the project going. It puts projects, a Kanban board, milestones, quarterly goals and a 13-month calendar into one workspace. You run it with sentences: "Push all March plans back 1 week" moves every March task in a single transaction, and "Recommend free weekdays in February" avoids weekends, holidays and busy days.
+
+It is a small self-hosted Rust server with a SQLite file. The command engine works without an API key, so your plans never have to leave your machine. And because it is hack-mas, Santa's sleigh flies behind your work.
+
+## Challenges we ran into
+
+1. **Understanding plain English without a language model.** Early versions matched parts of words, so "highlights" set a high priority and "Mark Article 2 as done" could change Article 1. The engine now matches whole words, lets the leading verb decide the intent, requires numbers in a title to match, and refuses dates that do not exist.
+2. **Keeping two engines identical.** GitHub Pages cannot run Rust, so the demo has its own JavaScript engine. At first it gave different answers from the server for 39 of 40 prompts. We rewrote it as a port of the Rust code and added a test that compares both. It checks 160 prompts and 36 API requests on every push.
+3. **A realistic scene that stays out of the way.** The tree, the hearth and the sleigh are Blender renders made from CC0 assets. The sleigh is a 12-frame sprite on a canvas behind the panels. It pauses in hidden tabs, and it can be turned off.
+4. **Exports that other calendars accept.** RFC 5545 lines must be folded at 75 bytes without splitting a UTF-8 character.
+
+## Technologies used
+
+Rust, Axum, Tokio, SQLite, sqlx, JavaScript, HTML5, CSS3, Canvas, Web Speech API, Docker, GitHub Actions, GitHub Pages, Blender, ElevenLabs Music

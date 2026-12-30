@@ -115,77 +115,135 @@ cached_regex!(
     re_month_part,
     r"(?i)\b(?P<part>early|start\s+of|mid|middle\s+of|end\s+of|late)\s+(?P<mon>january|jan|february|feb|march|mar|april|apr|may|june|jun|july|jul|august|aug|september|sept|sep|october|oct|november|nov|december|dec)\b"
 );
-cached_regex!(re_quoted, r#"['"]([^'"]{2,80})['"]"#);
-cached_regex!(re_code_explicit, r"(?i)code\s*[:=]?\s*([a-zA-Z0-9]{2,8})");
+cached_regex!(
+    re_quoted,
+    r#"(?:^|[\s(:\[])(?:"([^"]{2,120})"|“([^”]{2,120})”|'([^']{2,120})'(?:$|[^A-Za-z0-9]))"#
+);
+cached_regex!(re_code_explicit, r"(?i)\bcode\s*[:=]?\s*([a-zA-Z0-9]{2,8})\b");
 cached_regex!(
     re_month_range,
     r"(?i)\b(?:from\s+)?(?P<m1>january|jan|february|feb|march|mar|april|apr|may|june|jun|july|jul|august|aug|september|sept|sep|october|oct|november|nov|december|dec)\s*(?:~|-|to|through)\s*(?P<m2>january|jan|february|feb|march|mar|april|apr|may|june|jun|july|jul|august|aug|september|sept|sep|october|oct|november|nov|december|dec)\b"
 );
 cached_regex!(re_percent, r"(?i)(\d{1,3})\s*(%|percent)");
-cached_regex!(re_shift_amount, r"(?i)(?P<num>\d{1,2})\s*(?P<unit>weeks?|days?)");
-cached_regex!(re_repeat_count, r"(?i)(?P<n>\d{1,2})\s*(?:times?|x\b|weeks?|months?)");
+cached_regex!(
+    re_shift_amount,
+    r"(?i)\b(?P<num>\d{1,3}|an?|one|two|three|four)\s*(?P<unit>weeks?|days?)\b"
+);
+cached_regex!(re_repeat_count, r"(?i)\b(?P<n>\d{1,2})\s*(?:times?|x|weeks?|months?)\b");
 cached_regex!(
     re_search_prefix,
-    r"(?i)(?:search\s+plans?|search\s+tasks?|find\s+plans?|find\s+tasks?|search|find)\s*[:=]?\s*(.+)"
+    r"(?i)\b(?:search|find)\b(?:\s+(?:all|my|the))?(?:\s+(?:plans?|tasks?|milestones?)\b)?(?:\s+(?:for|about|with|named|containing)\b)?\s*[:=]?\s*(.+)"
 );
+cached_regex!(
+    re_leading_create,
+    r"^\s*(?:please\s+|can\s+you\s+|could\s+you\s+|let's\s+)*(?:add|create|schedule|book|register|log|new)\b"
+);
+cached_regex!(
+    re_leading_change,
+    r"^\s*(?:please\s+|can\s+you\s+|could\s+you\s+)*(?:mark|complete|finish|delete|remove|cancel)\b"
+);
+cached_regex!(
+    re_leading_query,
+    r"^\s*(?:please\s+|can\s+you\s+|could\s+you\s+)*(?:show|list|brief|open|what|when|which|who|how|where|check|find|search|recommend|suggest|view|display|see|go|jump|focus|summary|overview|is|are|do|does|any)\b"
+);
+cached_regex!(
+    re_goal_command,
+    r"^\s*(?:please\s+)?(?:add|create|new|set|update|raise|delete|remove)\s+(?:an?\s+|the\s+|my\s+)?(?:new\s+)?(?:(?:q[1-4]|annual|quarterly|202[67])\s+)*goal\b"
+);
+cached_regex!(
+    re_date_like,
+    r"(?i)\b(?:20\d{2}[-./]\d{1,2}[-./]\d{1,2}|(?:january|jan|february|feb|march|mar|april|apr|may|june|jun|july|jul|august|aug|september|sept|sep|october|oct|november|nov|december|dec)\.?\s+\d{1,2}(?:st|nd|rd|th)?)\b"
+);
+cached_regex!(re_planner_year, r"\b(202[67])\b");
+cached_regex!(re_every_two_weeks, r"\b(?:every\s+(?:2|two|other)\s+weeks?|bi-?weekly|fortnightly)\b");
+cached_regex!(
+    re_every_weekday,
+    r"\bevery\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday)s?\b"
+);
+cached_regex!(
+    re_on_weekday,
+    r"\bon\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday)s?\b"
+);
+cached_regex!(
+    re_next_this_weekday,
+    r"\b(next|this)\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b"
+);
+cached_regex!(re_low_priority, r"\b(?:low[\s-]+priority|priority\s*[:=]?\s*low|minor|optional)\b");
+cached_regex!(
+    re_medium_priority,
+    r"\b(?:(?:medium|normal)[\s-]+priority|priority\s*[:=]?\s*(?:medium|normal))\b"
+);
+cached_regex!(
+    re_high_priority,
+    r"\b(?:high[\s-]+priority|priority\s*[:=]?\s*high|urgent|critical)\b"
+);
+cached_regex!(re_planning_status, r"\b(?:in|as|status)\s*[:=]?\s*planning\b|\(planning\)");
+
+fn compile_all(patterns: &[&str]) -> Vec<Regex> {
+    patterns
+        .iter()
+        .map(|p| Regex::new(p).expect("invalid strip regex"))
+        .collect()
+}
 
 fn plan_strip_regexes() -> &'static Vec<Regex> {
     static RES: OnceLock<Vec<Regex>> = OnceLock::new();
     RES.get_or_init(|| {
-        [
+        compile_all(&[
+            // Command words are only stripped at the start, so titles keep words like "new" or "set".
+            r"(?i)^\s*(?:please\s+|can\s+you\s+|could\s+you\s+|let's\s+)*(?:add|create|schedule|register|book|log|new)(?:\s+|$)(?:an?\s+|the\s+)?(?:new\s+)?(?:(?:(?:urgent|critical|(?:high|medium|normal|low)[\s-]+priority)\s+)?(?:plan|task|event)\b\s*[:\-]?)?",
             r"(?i)\b(?:on\s+|starting\s+|from\s+)?202[67][-./]\d{1,2}[-./]\d{1,2}\b",
             r"(?i)\b(?:on\s+|starting\s+|from\s+)?(?:january|jan|february|feb|march|mar|april|apr|may|june|jun|july|jul|august|aug|september|sept|sep|october|oct|november|nov|december|dec)\.?\s+\d{1,2}(?:st|nd|rd|th)?(?:\s*,?\s*202[67])?\b",
-            r"(?i)\b(?:in\s+)?(?:early|start\s+of|mid|middle\s+of|end\s+of|late)\s+(?:january|jan|february|feb|march|mar|april|apr|may|june|jun|july|jul|august|aug|september|sept|sep|october|oct|november|nov|december|dec)\b",
+            r"(?i)\b(?:(?:in|at|by|on)\s+)?(?:early|start\s+of|mid|middle\s+of|end\s+of|late)\s+(?:january|jan|february|feb|march|mar|april|apr|may|june|jun|july|jul|august|aug|september|sept|sep|october|oct|november|nov|december|dec)\b",
             r"(?i)(?:^|\s)(?:on\s+)?\d{1,2}/\d{1,2}\b",
-            r"(?i)\b(?:on\s+|for\s+)?(?:next|this)\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b",
+            r"(?i)\b(?:(?:on\s+|for\s+)?(?:next|this)|on|every)\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)s?\b(?:\s*\d{1,2}\s*(?:times?|weeks?|months?)\b)?",
+            r"(?i)\b(?:on\s+)?(?:the\s+)?day\s+after\s+tomorrow\b",
             r"(?i)\b(?:on\s+)?(?:tomorrow|today|yesterday|selected\s+date)\b",
-            r"(?i)\b(?:every\s+week|weekly|biweekly|every\s+two\s+weeks|every\s+month|monthly)\b(?:\s*\d{1,2}\s*(?:times?|weeks?|months?))?",
+            r"(?i)\b(?:every\s+(?:2|two|other)\s+weeks?|every\s+week|weekly|bi-?weekly|fortnightly|every\s+month|monthly)\b(?:\s*(?:for\s+)?\d{1,2}\s*(?:times?|weeks?|months?)\b)?",
             r"(?i)\b\d{1,2}\s*(?:times?|x)\b",
             r"(?i)\b(?:key\s+)?milestone\b",
-            r"(?i)\b(?:add|create|schedule|register|book|log|new)\s+(?:an?\s+)?(?:plan|task|event|milestone)?\b",
-            r"(?i)\b(?:for|to|in|into)\s+project\b",
-            r"(?i)\b(?:urgent|critical|high|low)\s*(?:priority)?\b",
+            r"(?i)\b(?:for|to|in|into)\s+(?:(?:the\s+)?(?:current|this)\s+)?project\b",
+            r"(?i)^\s*(?:as\s+an?\s+)?(?:general\s+task|no\s+project|personal\s+only)\b(?:\s+task\b)?\s*[:\-]?",
+            r"(?i)\b(?:(?:with|at)\s+)?(?:urgent|critical|high|medium|normal|low)[\s-]+priority\b",
+            r"(?i)\bpriority\s*[:=]?\s*(?:high|medium|normal|low)\b",
             r"(?i)\b(?:as\s+done|as\s+in\s+progress|as\s+planned)\b",
-        ]
-        .into_iter()
-        .map(|p| Regex::new(p).expect("invalid strip regex"))
-        .collect()
+        ])
     })
 }
 
 fn project_strip_regexes() -> &'static Vec<Regex> {
     static RES: OnceLock<Vec<Regex>> = OnceLock::new();
     RES.get_or_init(|| {
-        [
+        compile_all(&[
+            r"(?i)^\s*(?:please\s+|can\s+you\s+|could\s+you\s+)*(?:create|add|new|start)\s+(?:an?\s+|the\s+)?(?:new\s+)?(?:(?:blue|purple|indigo|green|mint|emerald|gold|amber|yellow|pink|red|rose)\s+)?project\b(?:\s+(?:called|named|titled)\b)?\s*[:=]?",
             r"(?i)\(\s*code\s*[:=]?\s*[a-zA-Z0-9]{2,8}\s*\)",
-            r"(?i)\bcode\s*[:=]?\s*[a-zA-Z0-9]{2,8}",
-            r"(?i)\b(?:from\s+)?(?:january|jan|february|feb|march|mar|april|apr|may|june|jun|july|jul|august|aug|september|sept|sep|october|oct|november|nov|december|dec)\.?\s+\d{1,2}(?:st|nd|rd|th)?(?:\s*(?:to|through|-|~)\s*(?:january|jan|february|feb|march|mar|april|apr|may|june|jun|july|jul|august|aug|september|sept|sep|october|oct|november|nov|december|dec)\.?\s+\d{1,2}(?:st|nd|rd|th)?)?",
+            r"(?i)\b(?:with\s+)?code\s*[:=]?\s*[a-zA-Z0-9]{2,8}\b",
+            r"(?i)\b(?:(?:from|starting|to|until|through|by)\s+)?202[67][-./]\d{1,2}[-./]\d{1,2}\b",
+            r"(?i)\b(?:(?:from|starting|to|until|through|by)\s+)?(?:january|jan|february|feb|march|mar|april|apr|may|june|jun|july|jul|august|aug|september|sept|sep|october|oct|november|nov|december|dec)\.?\s+\d{1,2}(?:st|nd|rd|th)?(?:\s*,?\s*202[67])?\b",
             r"(?i)\b(?:from\s+)?(?:january|jan|february|feb|march|mar|april|apr|may|june|jun|july|jul|august|aug|september|sept|sep|october|oct|november|nov|december|dec)\s*(?:~|-|to|through)\s*(?:january|jan|february|feb|march|mar|april|apr|may|june|jun|july|jul|august|aug|september|sept|sep|october|oct|november|nov|december|dec)\b",
-            r"(?i)\b(?:create|add|new|start)\s+(?:a\s+)?project\b\s*[:=]?",
-            r"(?i)\bproject\b\s*[:=]?",
-            r"(?i)\b(?:in\s+)?(?:blue|purple|indigo|green|mint|emerald|gold|amber|yellow|pink|red|rose)\b",
-            r"(?i)\b(?:H1|H2|Q[1-4])\b",
-        ]
-        .into_iter()
-        .map(|p| Regex::new(p).expect("invalid project strip regex"))
-        .collect()
+            r"(?i)\(planning\)|\b(?:in|as|status)\s*[:=]?\s*planning\b",
+            r"(?i)\(?\bon\s?hold\b\)?",
+            r"(?i)\b(?:in|with|colou?r)\s*[:=]?\s*(?:an?\s+)?(?:blue|purple|indigo|green|mint|emerald|gold|amber|yellow|pink|red|rose)\b(?:\s+colou?r\b)?",
+            r"(?i)\b(?:(?:for|in|during)\s+)?(?:H1|H2|Q[1-4])\b",
+        ])
     })
 }
 
 fn goal_strip_regexes() -> &'static Vec<Regex> {
     static RES: OnceLock<Vec<Regex>> = OnceLock::new();
     RES.get_or_init(|| {
-        [
-            r"(?i)\b(Q[1-4]|annual)\s*(goal)?\b",
-            r"(?i)\bgoal\b",
-            r"(?i)\d{1,3}\s*(%|percent)",
-            r"(?i)\b(add|create|new|set|update)\b",
-        ]
-        .into_iter()
-        .map(|p| Regex::new(p).expect("invalid goal strip regex"))
-        .collect()
+        compile_all(&[
+            r"(?i)^\s*(?:please\s+|can\s+you\s+|could\s+you\s+)*(?:add|create|new|set|update)\b(?:\s+(?:an?|the|my)\b)?(?:\s+new\b)?",
+            r"(?i)\b(?:(?:for|in|by|during)\s+)?Q[1-4]\b(?:\s*goal\b)?",
+            r"(?i)\b(?:annual|quarterly)\s+goal\b",
+            r"(?i)^\s*goal\b",
+            r"(?i)\b(?:(?:at|with|to)\s+)?\d{1,3}\s*(?:%|percent\b)(?:\s+progress\b)?",
+        ])
     })
 }
+
+const DEFAULT_GEMINI_MODEL: &str = "gemini-3.8-flash";
+const DEFAULT_OPENAI_MODEL: &str = "gpt-6-luna";
 
 pub fn detect_llm_mode() -> String {
     if std::env::var("GEMINI_API_KEY")
@@ -254,6 +312,27 @@ async fn execute_prompt_pipeline(
         return Ok(help_response());
     }
 
+    // A leading "mark / complete / delete …" verb always decides the intent, so task titles that
+    // contain words such as "new", "search", "project" or "push" can still be completed or removed.
+    if re_leading_change().is_match(&lower) {
+        if is_goal_mutation_prompt(&lower) {
+            return handle_goal_mutation(
+                pool,
+                raw,
+                &lower,
+                &projects,
+                &all_goals,
+                req.selected_project_id,
+            )
+            .await;
+        }
+        if let Some(res) = guard_project_delete(&lower, &projects, &all_plans) {
+            return Ok(res);
+        }
+        return handle_plan_status_or_delete(pool, raw, &lower, anchor, &all_plans, &projects)
+            .await;
+    }
+
     // 2. Batch shift dates (e.g. "Push all March plans back 1 week", "Move BSH plans 3 days earlier")
     if is_batch_shift_prompt(&lower) {
         return handle_batch_shift_plans(pool, raw, &lower, anchor, &projects, &all_plans).await;
@@ -284,7 +363,8 @@ async fn execute_prompt_pipeline(
 
     // 6. Plan status update or deletion
     if is_plan_status_or_delete_prompt(&lower) {
-        return handle_plan_status_or_delete(pool, raw, &lower, &all_plans, &projects).await;
+        return handle_plan_status_or_delete(pool, raw, &lower, anchor, &all_plans, &projects)
+            .await;
     }
 
     // 7. Free slot / scheduling recommendation
@@ -430,93 +510,103 @@ fn contains_any(text: &str, keywords: &[&str]) -> bool {
     keywords.iter().any(|kw| text.contains(kw))
 }
 
+/// Endings a keyword may carry and still count as the same word ("deploy" -> "deployment").
+const WORD_ENDINGS: &[&str] = &[
+    "s", "es", "d", "ed", "ing", "er", "ers", "ment", "ments", "eloper", "elopers", "elopment",
+];
+
+/// Whole-word keyword test: "ui" matches "UI polish" but never "build".
+fn has_word(text: &str, words: &[&str]) -> bool {
+    words.iter().any(|w| contains_token_bounded(text, w))
+}
+
+/// Whole-word keyword test that also accepts common endings, e.g. "test" -> "testing" but not "latest".
+fn has_stem(text: &str, stems: &[&str]) -> bool {
+    text.split(|c: char| !c.is_alphanumeric()).any(|word| {
+        stems.iter().any(|stem| {
+            word.strip_prefix(stem)
+                .map(|rest| rest.is_empty() || WORD_ENDINGS.contains(&rest))
+                .unwrap_or(false)
+        })
+    })
+}
+
 fn is_help_prompt(lower: &str) -> bool {
-    contains_any(
-        lower,
-        &[
-            "help",
-            "what can you do",
-            "how to use",
-            "hello",
-            "hi ",
-            "hey",
-        ],
-    ) && !contains_any(
-        lower,
-        &[
-            "add ", "create ", "show ", "recommend", "search", "push", "shift", "move", "mark ",
-            "delete",
-        ],
-    )
+    let is_greeting = has_word(lower, &["help", "hello", "hi", "hey"])
+        || contains_any(
+            lower,
+            &[
+                "what can you do",
+                "how to use",
+                "merry christmas",
+                "happy new year",
+                "happy holidays",
+            ],
+        );
+    is_greeting
+        && !has_word(
+            lower,
+            &[
+                "add", "create", "schedule", "show", "recommend", "search", "find", "push", "shift",
+                "move", "mark", "complete", "finish", "delete", "remove", "cancel", "set",
+            ],
+        )
+        && !re_en_date_md().is_match(lower)
+        && !re_iso_date().is_match(lower)
 }
 
 fn is_batch_shift_prompt(lower: &str) -> bool {
-    contains_any(lower, &["shift", "push", "postpone", "delay", "move"])
+    has_stem(lower, &["shift", "push", "postpone", "delay", "move"])
         && re_shift_amount().is_match(lower)
+        && !re_leading_create().is_match(lower)
 }
 
 fn is_search_prompt(lower: &str) -> bool {
-    contains_any(
-        lower,
-        &["search", "find:", "find plans", "find tasks"],
-    ) && !contains_any(lower, &["add ", "create ", "schedule "])
+    if re_leading_create().is_match(lower) || has_word(lower, &["add", "create"]) {
+        return false;
+    }
+    has_word(lower, &["search"])
+        || contains_any(lower, &["find:", "find plans", "find tasks"])
+        || (lower.trim_start().starts_with("find ")
+            && !has_word(lower, &["free", "open", "available"]))
 }
 
 fn is_create_project_prompt(lower: &str, raw: &str) -> bool {
-    let has_proj = lower.contains("project");
-    let has_create = contains_any(
-        lower,
-        &["new project", "create project", "add project", "create a project"],
-    );
-    let has_task_word = contains_any(
+    let has_task_word = has_stem(
         lower,
         &["task", "plan", "milestone", "goal", "meeting", "standup"],
     );
     let targets_existing =
         lower.contains("for project") || lower.contains("to project") || raw.contains('[');
-    if has_create && !has_task_word && !targets_existing {
-        return true;
-    }
-    has_proj
-        && contains_any(lower, &["create ", "add ", "new "])
+    has_word(lower, &["project"])
+        && has_word(lower, &["create", "add", "new"])
         && !has_task_word
         && !targets_existing
 }
 
 fn is_goal_mutation_prompt(lower: &str) -> bool {
-    let has_goal_ctx =
-        lower.contains("goal") || contains_any(lower, &["q1", "q2", "q3", "q4"]);
-    let has_goal_delete = lower.contains("goal") && contains_any(lower, &["delete", "remove"]);
-    let has_action = has_goal_delete
-        || contains_any(
-            lower,
-            &["add", "create", "update", "set", "raise", "%", "percent"],
-        );
-    has_goal_ctx
-        && has_action
-        && !contains_any(lower, &["task", "plan", "milestone"])
+    if re_goal_command().is_match(lower) {
+        return true;
+    }
+    let has_goal_word = has_stem(lower, &["goal"]);
+    let has_goal_ctx = has_goal_word || has_word(lower, &["q1", "q2", "q3", "q4"]);
+    let has_action = (has_goal_word && has_word(lower, &["delete", "remove"]))
+        || has_word(lower, &["add", "create", "update", "set", "raise"])
+        || re_percent().is_match(lower);
+    has_goal_ctx && has_action && !has_stem(lower, &["task", "plan", "milestone"])
 }
 
 fn is_plan_status_or_delete_prompt(lower: &str) -> bool {
-    let has_create = contains_any(lower, &["add ", "create ", "schedule ", "new "]);
-    if has_create {
+    if re_leading_create().is_match(lower) || has_word(lower, &["add", "create", "schedule"]) {
         return false;
     }
-    if lower.contains("goal") && !contains_any(lower, &["plan", "task", "milestone"]) {
+    if has_stem(lower, &["goal"]) && !has_stem(lower, &["plan", "task", "milestone"]) {
         return false;
     }
-    contains_any(
+    has_word(
         lower,
-        &[
-            "mark ",
-            "complete ",
-            "finish ",
-            "delete ",
-            "remove ",
-            "cancel ",
-            "set status",
-        ],
-    )
+        &["mark", "complete", "finish", "delete", "remove", "cancel"],
+    ) || lower.contains("set status")
 }
 
 fn is_free_slot_prompt(lower: &str) -> bool {
@@ -527,34 +617,37 @@ fn is_free_slot_prompt(lower: &str) -> bool {
             "free weekday",
             "free day",
             "open weekday",
+            "open day",
             "available day",
-            "recommend",
+            "available weekday",
         ],
-    )
+    ) || (has_word(lower, &["recommend", "suggest"]) && !re_leading_create().is_match(lower))
 }
 
 fn is_holiday_query_prompt(lower: &str) -> bool {
-    let has_holiday_kw = contains_any(lower, &["holiday", "holidays"]);
-    let has_create = contains_any(lower, &["add ", "create ", "schedule "]);
-    has_holiday_kw && !has_create
+    has_word(lower, &["holiday", "holidays"])
+        && !re_leading_create().is_match(lower)
+        && !has_word(lower, &["add", "create"])
 }
 
 fn is_create_plan_prompt(raw: &str, lower: &str) -> bool {
+    if re_leading_create().is_match(lower) {
+        return true;
+    }
+    if re_leading_query().is_match(lower) {
+        return false;
+    }
     if contains_any(lower, &["add ", "create ", "schedule ", "book "]) {
         return true;
     }
-    if raw.trim_end().ends_with('?') {
+    if raw.trim_end().ends_with('?')
+        || has_word(lower, &["show", "briefing", "recommend", "summary", "overview", "calendar"])
+    {
         return false;
     }
-    let has_query = contains_any(
-        lower,
-        &[
-            "show", "list", "brief", "open", "what", "when", "check", "find", "search",
-            "recommend", "summary", "overview",
-        ],
-    );
-    !has_query
-        && parse_date_from_text(raw, NaiveDate::from_ymd_opt(TARGET_YEAR, 1, 1).unwrap()).is_some()
+    // "Team dinner March 5" creates a task; a bare "March 5" only moves the calendar.
+    parse_date_from_text(raw, NaiveDate::from_ymd_opt(TARGET_YEAR, 1, 1).unwrap()).is_some()
+        && clean_plan_title(raw, None) != DEFAULT_TASK_TITLE
 }
 
 fn is_briefing_or_project_query(lower: &str, projects: &[ProjectOverview]) -> bool {
@@ -574,7 +667,7 @@ fn is_briefing_or_project_query(lower: &str, projects: &[ProjectOverview]) -> bo
     let matches_proj = find_matching_project(lower, projects).is_some();
     matches_proj
         && extract_month(lower).is_none()
-        && contains_any(lower, &["show", "open", "status", "detail"])
+        && has_word(lower, &["show", "open", "status", "detail", "details", "brief"])
 }
 
 fn is_calendar_or_navigation_prompt(raw: &str, lower: &str) -> bool {
@@ -587,12 +680,12 @@ fn is_calendar_or_navigation_prompt(raw: &str, lower: &str) -> bool {
                 "roadmap",
                 "goals",
                 "milestone",
-                "dec 2026",
-                "december 2026",
                 "hack-mas",
                 "next month",
+                "last month",
                 "prev month",
                 "previous month",
+                "this month",
             ],
         )
 }
@@ -627,6 +720,35 @@ fn infer_planner_year(month: u32, anchor: NaiveDate) -> i32 {
         anchor.year()
     } else {
         TARGET_YEAR
+    }
+}
+
+/// Month before/after the anchor named by "next month" / "last month", kept inside the planner range.
+fn relative_month(lower: &str, anchor: NaiveDate) -> Option<(i32, u32)> {
+    let step: i32 = if lower.contains("next month") {
+        1
+    } else if contains_any(lower, &["prev month", "previous month", "last month"]) {
+        -1
+    } else {
+        return None;
+    };
+    let index = (anchor.year() * 12 + anchor.month0() as i32 + step)
+        .clamp(HACKMAS_YEAR * 12 + 11, TARGET_YEAR * 12 + 11);
+    Some((index.div_euclid(12), index.rem_euclid(12) as u32 + 1))
+}
+
+/// Resolves the month a prompt talks about. Only December exists in 2026, so "2026" always means it.
+fn resolve_month(lower: &str, anchor: NaiveDate) -> Option<(i32, u32)> {
+    let explicit_year = re_planner_year()
+        .captures(lower)
+        .and_then(|c| c[1].parse::<i32>().ok());
+    match (extract_month(lower), explicit_year) {
+        (Some(_), Some(HACKMAS_YEAR)) => Some((HACKMAS_YEAR, 12)),
+        (Some(m), Some(year)) => Some((year, m)),
+        (Some(m), None) if m == 12 && lower.contains("hack-mas") => Some((HACKMAS_YEAR, 12)),
+        (Some(m), None) => Some((infer_planner_year(m, anchor), m)),
+        (None, Some(HACKMAS_YEAR)) => Some((HACKMAS_YEAR, 12)),
+        (None, _) => relative_month(lower, anchor),
     }
 }
 
@@ -729,8 +851,9 @@ fn parse_all_dates_from_text(text: &str, anchor: NaiveDate) -> Vec<NaiveDate> {
 
     if dates.is_empty() {
         let holiday_aliases: &[(&str, u32, u32)] = &[
-            ("new year", 1, 1),
             ("lunar new year", 2, 7),
+            ("new year's eve", 12, 31),
+            ("new year", 1, 1),
             ("independence movement", 3, 1),
             ("children's day", 5, 5),
             ("buddha's birthday", 5, 13),
@@ -739,12 +862,17 @@ fn parse_all_dates_from_text(text: &str, anchor: NaiveDate) -> Vec<NaiveDate> {
             ("chuseok", 9, 15),
             ("national foundation", 10, 3),
             ("hangul day", 10, 9),
+            ("christmas eve", 12, 24),
             ("christmas", 12, 25),
         ];
-        let lower = text.to_lowercase();
+        let lower = text.to_lowercase().replace('\u{2019}', "'");
+        let explicit_year = re_planner_year()
+            .captures(&lower)
+            .and_then(|c| c[1].parse::<i32>().ok());
         for &(kw, m, d) in holiday_aliases {
             if lower.contains(kw) {
-                if let Some(nd) = NaiveDate::from_ymd_opt(TARGET_YEAR, m, d) {
+                let year = explicit_year.unwrap_or_else(|| infer_planner_year(m, anchor));
+                if let Some(nd) = NaiveDate::from_ymd_opt(year, m, d).filter(|d| is_valid_planner_date(*d)) {
                     dates.push(nd);
                     break;
                 }
@@ -782,57 +910,56 @@ pub fn parse_date_from_text(text: &str, anchor: NaiveDate) -> Option<NaiveDate> 
     parse_all_dates_from_text(text, anchor).into_iter().next()
 }
 
-fn parse_relative_weekday(lower: &str, anchor: NaiveDate) -> Option<NaiveDate> {
-    let target_wd = if lower.contains("monday") {
-        Some(Weekday::Mon)
-    } else if lower.contains("tuesday") {
-        Some(Weekday::Tue)
-    } else if lower.contains("wednesday") {
-        Some(Weekday::Wed)
-    } else if lower.contains("thursday") {
-        Some(Weekday::Thu)
-    } else if lower.contains("friday") {
-        Some(Weekday::Fri)
-    } else if lower.contains("saturday") {
-        Some(Weekday::Sat)
-    } else if lower.contains("sunday") {
-        Some(Weekday::Sun)
-    } else {
-        None
-    }?;
+fn parse_weekday_name(s: &str) -> Option<Weekday> {
+    match s {
+        "monday" => Some(Weekday::Mon),
+        "tuesday" => Some(Weekday::Tue),
+        "wednesday" => Some(Weekday::Wed),
+        "thursday" => Some(Weekday::Thu),
+        "friday" => Some(Weekday::Fri),
+        "saturday" => Some(Weekday::Sat),
+        "sunday" => Some(Weekday::Sun),
+        _ => None,
+    }
+}
 
-    let is_next_week = lower.contains("next ");
-    let is_this_week = lower.contains("this ");
-    if !is_next_week && !is_this_week {
-        return None;
+fn parse_relative_weekday(lower: &str, anchor: NaiveDate) -> Option<NaiveDate> {
+    // "on Friday" / "every Friday": the first one on or after the anchor.
+    if let Some(wd) = re_every_weekday()
+        .captures(lower)
+        .or_else(|| re_on_weekday().captures(lower))
+        .and_then(|c| parse_weekday_name(&c[1]))
+    {
+        let ahead = (wd.num_days_from_monday() as i64
+            - anchor.weekday().num_days_from_monday() as i64)
+            .rem_euclid(7);
+        return Some(clamp_planner_date(anchor + Duration::days(ahead)));
     }
 
-    let anchor_mon_offset = anchor.weekday().num_days_from_monday() as i64;
-    let monday = anchor - Duration::days(anchor_mon_offset);
-    let target_offset = target_wd.num_days_from_monday() as i64;
-    let week_add = if is_next_week { 7 } else { 0 };
+    let caps = re_next_this_weekday().captures(lower)?;
+    let target_wd = parse_weekday_name(&caps[2])?;
+    let monday = anchor - Duration::days(anchor.weekday().num_days_from_monday() as i64);
+    let week_add = if &caps[1] == "next" { 7 } else { 0 };
     Some(clamp_planner_date(
-        monday + Duration::days(week_add + target_offset),
+        monday + Duration::days(week_add + target_wd.num_days_from_monday() as i64),
     ))
 }
 
 pub fn detect_recurrence(lower: &str) -> (RepeatFrequency, Option<u32>) {
-    let freq = if lower.contains("biweekly") || lower.contains("every two weeks") {
+    let freq = if re_every_two_weeks().is_match(lower) {
         RepeatFrequency::Biweekly
-    } else if lower.contains("weekly") || lower.contains("every week") {
+    } else if has_word(lower, &["weekly", "every week"]) || re_every_weekday().is_match(lower) {
         RepeatFrequency::Weekly
-    } else if lower.contains("monthly") || lower.contains("every month") {
+    } else if has_word(lower, &["monthly", "every month"]) {
         RepeatFrequency::Monthly
     } else {
-        RepeatFrequency::None
+        return (RepeatFrequency::None, None);
     };
 
-    if freq == RepeatFrequency::None {
-        return (RepeatFrequency::None, None);
-    }
-
+    // Drop "every 2 weeks" first so its number is not read as the number of occurrences.
+    let rest = re_every_two_weeks().replace_all(lower, " ");
     let count = re_repeat_count()
-        .captures(lower)
+        .captures(&rest)
         .and_then(|c| c.name("n"))
         .and_then(|m| m.as_str().parse::<u32>().ok());
     (freq, count)
@@ -906,82 +1033,132 @@ fn find_matching_project<'a>(
 }
 
 fn detect_priority(lower: &str) -> Priority {
-    if contains_any(
-        lower,
-        &["urgent", "critical", "high", "milestone", "deploy", "release", "launch"],
-    ) {
+    // An explicit priority wins over words that merely suggest one.
+    if re_high_priority().is_match(lower) {
         Priority::High
-    } else if contains_any(lower, &["low", "minor", "optional"]) {
+    } else if re_low_priority().is_match(lower) {
         Priority::Low
+    } else if re_medium_priority().is_match(lower) {
+        Priority::Medium
+    } else if has_stem(lower, &["milestone", "deploy", "release", "launch"]) {
+        Priority::High
     } else {
         Priority::Medium
     }
 }
 
 fn detect_category(lower: &str) -> String {
-    if contains_any(
-        lower,
-        &[
-            "dev", "code", "api", "server", "deploy", "release", "bug", "refactor", "test",
-            "standup", "sprint", "build", "hack",
-        ],
-    ) {
-        "Dev".to_string()
-    } else if contains_any(
-        lower,
-        &["design", "spec", "wireframe", "roadmap", "kickoff", "ui", "ux"],
-    ) {
-        "Design".to_string()
-    } else if contains_any(
-        lower,
-        &["study", "learn", "read", "article", "blog", "research", "course"],
-    ) {
-        "Study".to_string()
-    } else if contains_any(
-        lower,
-        &[
-            "work", "meeting", "demo", "review", "retro", "sync", "pitch", "submission", "audit",
-        ],
-    ) {
-        "Work".to_string()
-    } else if contains_any(
-        lower,
-        &["personal", "family", "workout", "rest", "party", "holiday", "volunteer"],
-    ) {
-        "Personal".to_string()
-    } else {
-        "Dev".to_string()
-    }
+    let groups: [(&str, &[&str]); 5] = [
+        (
+            "Dev",
+            &[
+                "dev", "code", "coding", "api", "server", "deploy", "release", "bug", "refactor",
+                "test", "standup", "sprint", "build", "hack",
+            ],
+        ),
+        (
+            "Design",
+            &["design", "spec", "wireframe", "roadmap", "kickoff", "ui", "ux"],
+        ),
+        (
+            "Study",
+            &["study", "learn", "read", "article", "blog", "research", "course"],
+        ),
+        (
+            "Work",
+            &[
+                "work", "meeting", "demo", "review", "retro", "sync", "pitch", "submission",
+                "audit",
+            ],
+        ),
+        (
+            "Personal",
+            &["personal", "family", "workout", "rest", "party", "holiday", "volunteer"],
+        ),
+    ];
+    groups
+        .iter()
+        .find(|(_, stems)| has_stem(lower, stems))
+        .map(|(name, _)| *name)
+        .unwrap_or("Dev")
+        .to_string()
 }
 
 fn detect_color(lower: &str) -> String {
-    if contains_any(lower, &["purple", "indigo"]) {
-        "#818cf8".to_string()
-    } else if contains_any(lower, &["green", "mint", "emerald"]) {
-        "#34d399".to_string()
-    } else if contains_any(lower, &["gold", "yellow", "amber"]) {
-        "#fbbf24".to_string()
-    } else if lower.contains("pink") {
-        "#f472b6".to_string()
-    } else if contains_any(lower, &["red", "rose"]) {
-        "#fb7185".to_string()
-    } else {
-        "#38bdf8".to_string()
-    }
+    let palette: [(&str, &[&str]); 5] = [
+        ("#818cf8", &["purple", "indigo"]),
+        ("#34d399", &["green", "mint", "emerald"]),
+        ("#fbbf24", &["gold", "yellow", "amber"]),
+        ("#f472b6", &["pink"]),
+        ("#fb7185", &["red", "rose"]),
+    ];
+    palette
+        .iter()
+        .find(|(_, names)| has_word(lower, names))
+        .map(|(hex, _)| *hex)
+        .unwrap_or("#38bdf8")
+        .to_string()
 }
 
 fn extract_quoted_text(raw: &str) -> Option<String> {
     re_quoted()
         .captures(raw)
-        .and_then(|c| c.get(1))
+        .and_then(|c| c.get(1).or_else(|| c.get(2)).or_else(|| c.get(3)))
         .map(|m| m.as_str().trim().to_string())
+        .filter(|s| !s.is_empty())
+}
+
+pub const DEFAULT_TASK_TITLE: &str = "New Task";
+const MAX_TITLE_CHARS: usize = 200;
+const MAX_PROJECT_NAME_CHARS: usize = 120;
+
+/// Collapses whitespace and drops dangling connector words and punctuation left by the strip rules.
+fn tidy_title(s: &str) -> String {
+    const EDGE_WORDS: &[&str] = &[
+        "on", "for", "to", "in", "at", "from", "starting", "by", "of", "until", "through", "called",
+        "named", "titled",
+    ];
+    let is_edge_char = |c: char| matches!(c, ',' | '.' | ':' | ';' | '-' | '/' | '~');
+    let is_edge = |t: &str| {
+        let bare = t.trim_matches(is_edge_char);
+        bare.is_empty() || EDGE_WORDS.contains(&bare.to_ascii_lowercase().as_str())
+    };
+    let mut tokens: Vec<&str> = s.split_whitespace().collect();
+    while tokens.first().map(|t| is_edge(t)).unwrap_or(false) {
+        tokens.remove(0);
+    }
+    while tokens.last().map(|t| is_edge(t)).unwrap_or(false) {
+        tokens.pop();
+    }
+    tokens
+        .join(" ")
+        .trim_matches(is_edge_char)
+        .trim()
+        .to_string()
 }
 
 pub fn clean_plan_title(raw: &str, matched_project: Option<&ProjectOverview>) -> String {
+    // 'Add "Team dinner" on May 2' quotes the title; 'Fix the "broken" build' only quotes a word.
     if let Some(quoted) = extract_quoted_text(raw) {
-        return quoted;
+        let before = re_quoted().find(raw).map(|m| &raw[..m.start()]).unwrap_or("");
+        if strip_plan_words(before, matched_project).is_empty() {
+            return quoted.chars().take(MAX_TITLE_CHARS).collect();
+        }
     }
 
+    let cleaned: String = strip_plan_words(raw, matched_project)
+        .chars()
+        .take(MAX_TITLE_CHARS)
+        .collect();
+    if cleaned.is_empty() {
+        DEFAULT_TASK_TITLE.to_string()
+    } else {
+        cleaned
+    }
+}
+
+/// Removes the command, date, project and priority words around a task title.
+fn strip_plan_words(raw: &str, matched_project: Option<&ProjectOverview>) -> String {
     let mut s = raw.to_string();
 
     if let Some(p) = matched_project {
@@ -1000,35 +1177,7 @@ pub fn clean_plan_title(raw: &str, matched_project: Option<&ProjectOverview>) ->
     for re in plan_strip_regexes() {
         s = re.replace_all(&s, " ").to_string();
     }
-
-    let mut tokens: Vec<&str> = s.split_whitespace().collect();
-    let edge_words = ["on", "for", "to", "in", "at", "from", "starting", "by", "of"];
-    while tokens
-        .first()
-        .map(|t| edge_words.contains(&t.to_ascii_lowercase().as_str()))
-        .unwrap_or(false)
-    {
-        tokens.remove(0);
-    }
-    while tokens
-        .last()
-        .map(|t| edge_words.contains(&t.to_ascii_lowercase().as_str()))
-        .unwrap_or(false)
-    {
-        tokens.pop();
-    }
-
-    let cleaned = tokens
-        .join(" ")
-        .trim_matches(|c: char| matches!(c, ',' | '.' | ':' | '-' | '/'))
-        .trim()
-        .to_string();
-
-    if cleaned.is_empty() {
-        "New Task".to_string()
-    } else {
-        cleaned
-    }
+    tidy_title(&s)
 }
 
 /// Unicode-safe case-insensitive token removal (avoids byte-offset drift on multi-byte case folding like 'İ'
@@ -1101,7 +1250,13 @@ async fn handle_batch_shift_plans(
     let Some(caps) = re_shift_amount().captures(lower) else {
         return Ok(help_response());
     };
-    let num: i64 = caps["num"].parse().unwrap_or(0);
+    let num: i64 = match caps["num"].to_ascii_lowercase().as_str() {
+        "a" | "an" | "one" => 1,
+        "two" => 2,
+        "three" => 3,
+        "four" => 4,
+        digits => digits.parse().unwrap_or(0),
+    };
     if num <= 0 {
         return Ok(AgentResponse {
             reply: "Shift amount must be at least 1 day or 1 week (e.g., `Push all March plans back 1 week`).".into(),
@@ -1123,19 +1278,31 @@ async fn handle_batch_shift_plans(
         num
     })
     .min(365);
-    let is_earlier = contains_any(lower, &["earlier", "forward"]);
+    let is_earlier = has_word(lower, &["earlier", "forward", "sooner"]);
     let delta_days = if is_earlier { -raw_days } else { raw_days };
 
-    let target_month = extract_month(lower);
+    let target_month = resolve_month(lower, anchor);
     let target_project = find_matching_project(lower, projects);
     let include_done = lower.contains("include done");
+    // "Move MVP Internal Demo 3 days later" names one task, so only that task moves.
+    let named_plan = all_plans
+        .iter()
+        .filter(|p| contains_token_bounded(lower, &p.title.to_lowercase()))
+        .max_by_key(|p| p.title.chars().count())
+        .map(|p| p.id);
 
     let matching_ids: Vec<Uuid> = all_plans
         .iter()
         .filter(|p| {
+            if let Some(id) = named_plan {
+                return p.id == id;
+            }
             let month_ok = match target_month {
-                Some(m) => p.date.month() == m,
-                None => target_project.is_some() || p.date.month() == anchor.month(),
+                Some((y, m)) => p.date.year() == y && p.date.month() == m,
+                None => {
+                    target_project.is_some()
+                        || (p.date.year() == anchor.year() && p.date.month() == anchor.month())
+                }
             };
             let proj_ok = match target_project {
                 Some(tp) => p.project_id == Some(tp.project.id),
@@ -1185,13 +1352,20 @@ async fn handle_batch_shift_plans(
     let focus_month = shifted
         .first()
         .map(|p| p.date.month())
-        .or(target_month)
+        .or(target_month.map(|(_, m)| m))
         .unwrap_or(anchor.month());
 
     let dir_label = if delta_days > 0 {
         format!("pushed back by {} day(s)", delta_days)
     } else {
         format!("moved earlier by {} day(s)", -delta_days)
+    };
+    // Without a month or project only the month in view moves, so the reply always names the scope.
+    let scope_label = match (named_plan, target_month, target_project) {
+        (Some(_), _, _) => String::new(),
+        (None, Some((y, m)), _) => format!(" in {} {}", month_name(m), y),
+        (None, None, Some(p)) => format!(" in [{}]", p.project.code),
+        (None, None, None) => format!(" in {} {}", month_name(anchor.month()), anchor.year()),
     };
     let clamp_note = if outcome.clamped_at_boundary > 0 {
         format!(" ({} clamped at boundary)", outcome.clamped_at_boundary)
@@ -1201,8 +1375,8 @@ async fn handle_batch_shift_plans(
 
     Ok(AgentResponse {
         reply: format!(
-            "Shifted **{} task(s)** ({}) in a single transaction!{}",
-            outcome.actually_moved, dir_label, clamp_note
+            "Shifted **{} task(s)**{} ({}) in a single transaction!{}",
+            outcome.actually_moved, scope_label, dir_label, clamp_note
         ),
         intent: "batch_shift_plans".into(),
         engine: "local".into(),
@@ -1242,7 +1416,7 @@ async fn handle_search_plans(
                 .and_then(|c| c.get(1))
                 .map(|m| m.as_str().trim().to_string())
         })
-        .unwrap_or_else(|| raw.trim().to_string());
+        .unwrap_or_default();
 
     let keyword = keyword.trim().to_string();
 
@@ -1310,6 +1484,33 @@ async fn handle_search_plans(
     })
 }
 
+/// Adds "(2/4)" to recurring titles while keeping them inside the title limit used by backup import.
+pub fn numbered_title(title: &str, idx: usize, total: usize) -> String {
+    if total <= 1 {
+        return title.to_string();
+    }
+    let suffix = format!(" ({}/{})", idx + 1, total);
+    let room = MAX_TITLE_CHARS - suffix.len();
+    let base: String = title.chars().take(room).collect();
+    format!("{}{}", base.trim_end(), suffix)
+}
+
+/// Nothing is created when the prompt has no title or names a date that does not exist.
+fn create_plan_help(intent: &str, reply: String) -> AgentResponse {
+    AgentResponse {
+        reply,
+        intent: intent.to_string(),
+        engine: "local".to_string(),
+        mutated: false,
+        cards: vec![],
+        actions: vec![],
+        suggestions: vec![
+            "Add milestone Final Review for BSH on March 15".into(),
+            "Add weekly standup 4 times for BSH starting Jan 5".into(),
+        ],
+    }
+}
+
 async fn handle_create_plan(
     pool: &SqlitePool,
     raw: &str,
@@ -1318,7 +1519,25 @@ async fn handle_create_plan(
     projects: &[ProjectOverview],
     selected_project_id: Option<Uuid>,
 ) -> Result<AgentResponse, sqlx::Error> {
-    let start_date = parse_date_from_text(raw, anchor).unwrap_or(anchor);
+    let parsed_date = parse_date_from_text(raw, anchor);
+    if parsed_date.is_none() {
+        if let Some(date_text) = re_date_like().find(raw) {
+            return Ok(create_plan_help(
+                "invalid_date",
+                format!(
+                    "**{}** isn't a date in this planner. Please use a real date between Dec 1, 2026 and Dec 31, 2027.",
+                    date_text.as_str()
+                ),
+            ));
+        }
+        if clean_plan_title(raw, None) == DEFAULT_TASK_TITLE {
+            return Ok(create_plan_help(
+                "create_plan_help",
+                "What should I add? Include a title, and a date if you have one.".to_string(),
+            ));
+        }
+    }
+    let start_date = parsed_date.unwrap_or(anchor);
     let (repeat_freq, repeat_count) = detect_recurrence(lower);
     let dates = expand_recurrence_dates(start_date, &repeat_freq, repeat_count);
 
@@ -1334,10 +1553,11 @@ async fn handle_create_plan(
         None
     };
 
-    let is_milestone = contains_any(
-        lower,
-        &["milestone", "★", "launch", "release", "kickoff", "submission"],
-    );
+    let is_milestone = lower.contains('★')
+        || has_stem(
+            lower,
+            &["milestone", "launch", "release", "kickoff", "submission"],
+        );
     let priority = detect_priority(lower);
     let category = detect_category(lower);
     let status = if lower.contains("as done") {
@@ -1356,11 +1576,7 @@ async fn handle_create_plan(
         .map(|(idx, &d)| PlanItem {
             id: Uuid::new_v4(),
             date: d,
-            title: if dates.len() > 1 {
-                format!("{} ({}/{})", title, idx + 1, dates.len())
-            } else {
-                title.clone()
-            },
+            title: numbered_title(&title, idx, dates.len()),
             category: category.clone(),
             status: status.clone(),
             priority: priority.clone(),
@@ -1440,7 +1656,7 @@ async fn handle_create_project(
     lower: &str,
 ) -> Result<AgentResponse, sqlx::Error> {
     let color = detect_color(lower);
-    let status = if lower.contains("planning") {
+    let status = if re_planning_status().is_match(lower) {
         ProjectStatus::Planning
     } else if lower.contains("onhold") || lower.contains("on hold") {
         ProjectStatus::OnHold
@@ -1463,12 +1679,12 @@ async fn handle_create_project(
         (Some(s), Some(t))
     } else if let Some(q) = extract_quarter(lower) {
         quarter_date_range(q)
-    } else if lower.contains("h1") || lower.contains("first half") {
+    } else if has_word(lower, &["h1", "first half"]) {
         (
             NaiveDate::from_ymd_opt(TARGET_YEAR, 1, 1),
             NaiveDate::from_ymd_opt(TARGET_YEAR, 6, 30),
         )
-    } else if lower.contains("h2") || lower.contains("second half") {
+    } else if has_word(lower, &["h2", "second half"]) {
         (
             NaiveDate::from_ymd_opt(TARGET_YEAR, 7, 1),
             NaiveDate::from_ymd_opt(TARGET_YEAR, 12, 31),
@@ -1491,13 +1707,14 @@ async fn handle_create_project(
         for re in project_strip_regexes() {
             s = re.replace_all(&s, " ").to_string();
         }
-        let cleaned = s.split_whitespace().collect::<Vec<_>>().join(" ");
-        if cleaned.is_empty() {
+        let cleaned = tidy_title(&s);
+        if !cleaned.chars().any(char::is_alphanumeric) {
             "New 2027 Project".to_string()
         } else {
             cleaned
         }
     };
+    let name: String = name.chars().take(MAX_PROJECT_NAME_CHARS).collect();
 
     let code = explicit_code.unwrap_or_else(|| {
         let ascii: String = name
@@ -1577,19 +1794,10 @@ pub fn parse_month_range(raw: &str) -> Option<(NaiveDate, NaiveDate)> {
 }
 
 fn extract_quarter(lower: &str) -> Option<u8> {
-    if lower.contains("q1") {
-        Some(1)
-    } else if lower.contains("q2") {
-        Some(2)
-    } else if lower.contains("q3") {
-        Some(3)
-    } else if lower.contains("q4") {
-        Some(4)
-    } else if lower.contains("annual") {
-        Some(0)
-    } else {
-        None
-    }
+    [("q1", 1), ("q2", 2), ("q3", 3), ("q4", 4), ("annual", 0)]
+        .into_iter()
+        .find(|(word, _)| has_word(lower, &[word]))
+        .map(|(_, q)| q)
 }
 
 fn quarter_date_range(q: u8) -> (Option<NaiveDate>, Option<NaiveDate>) {
@@ -1648,7 +1856,7 @@ fn find_best_matching_goal<'a>(
             let t = tok.to_lowercase();
             if t.chars().count() >= 2
                 && !GOAL_MATCH_STOPWORDS.contains(&t.as_str())
-                && lower.contains(&t)
+                && contains_token_bounded(lower, &t)
             {
                 score += t.chars().count() * 5;
             }
@@ -1671,11 +1879,12 @@ async fn handle_goal_mutation(
     let pct = re_percent()
         .captures(raw)
         .and_then(|c| c.get(1))
-        .and_then(|m| m.as_str().parse::<u8>().ok())
-        .map(|v| v.min(100));
+        .and_then(|m| m.as_str().parse::<u32>().ok())
+        .map(|v| v.min(100) as u8);
 
-    let is_create = contains_any(lower, &["add ", "create ", "new "]);
-    let is_delete = !is_create && contains_any(lower, &["delete", "remove"]);
+    let is_create = !re_leading_change().is_match(lower)
+        && (re_leading_create().is_match(lower) || has_word(lower, &["add", "create"]));
+    let is_delete = !is_create && has_word(lower, &["delete", "remove"]);
     let quarter = extract_quarter(lower);
     let matched_project = find_matching_project(lower, projects);
 
@@ -1778,7 +1987,7 @@ async fn handle_goal_mutation(
         for re in goal_strip_regexes() {
             s = re.replace_all(&s, " ").to_string();
         }
-        let cleaned = s.split_whitespace().collect::<Vec<_>>().join(" ");
+        let cleaned: String = tidy_title(&s).chars().take(MAX_TITLE_CHARS).collect();
         if cleaned.is_empty() {
             "New Quarterly Goal".to_string()
         } else {
@@ -1836,47 +2045,134 @@ async fn handle_goal_mutation(
 }
 
 const PLAN_MATCH_STOPWORDS: &[&str] = &[
-    "mark", "complete", "done", "delete", "remove", "cancel", "task", "plan", "status", "as",
-    "to", "set", "in", "progress", "planned", "finish",
+    "mark", "complete", "completed", "done", "delete", "remove", "cancel", "task", "tasks", "plan",
+    "status", "as", "to", "set", "in", "progress", "planned", "finish", "please", "milestone",
+    "the", "an", "my", "on", "for", "of", "at", "and", "from", "with", "is", "it", "project",
 ];
+
+/// Projects are never deleted from chat. Without this guard "Delete project X" would fall through
+/// to task matching and remove whichever task shares a word with the project.
+fn guard_project_delete(
+    lower: &str,
+    projects: &[ProjectOverview],
+    plans: &[PlanItem],
+) -> Option<AgentResponse> {
+    let names_a_task = has_stem(lower, &["task", "plan", "milestone"])
+        || plans
+            .iter()
+            .any(|p| contains_token_bounded(lower, &p.title.to_lowercase()));
+    if names_a_task
+        || !has_word(lower, &["project"])
+        || !has_word(lower, &["delete", "remove", "cancel"])
+    {
+        return None;
+    }
+    let target = find_matching_project(lower, projects);
+    let mut actions = vec![AgentUiAction::SwitchView {
+        view: "projects".into(),
+    }];
+    if let Some(p) = target {
+        actions.push(AgentUiAction::FocusProject {
+            project_id: p.project.id.to_string(),
+        });
+    }
+    Some(AgentResponse {
+        reply: "Projects can't be deleted from chat. Open the project in the Project Hub, choose **Edit**, then **Delete** — its tasks are kept as General tasks.".into(),
+        intent: "project_delete_help".into(),
+        engine: "local".into(),
+        mutated: false,
+        cards: target.map(project_to_card).into_iter().collect(),
+        actions,
+        suggestions: vec!["Briefing on all projects".into()],
+    })
+}
+
+fn is_number(token: &str) -> bool {
+    !token.is_empty() && token.bytes().all(|b| b.is_ascii_digit())
+}
+
+/// Picks the task a prompt refers to: a full title match first, then the share of matching words.
+/// A date in the prompt must agree with the task, and at least half of the prompt's meaningful words
+/// must appear in the title, so a loosely related task is never changed by accident.
+fn find_target_plan<'a>(
+    raw: &str,
+    lower: &str,
+    anchor: NaiveDate,
+    plans: &'a [PlanItem],
+    projects: &[ProjectOverview],
+) -> Option<&'a PlanItem> {
+    let has_explicit_date = re_en_date_md().is_match(raw) || re_iso_date().is_match(raw);
+    let wanted_date = if has_explicit_date {
+        parse_date_from_text(raw, anchor)
+    } else {
+        None
+    };
+
+    let mut rest = lower.to_string();
+    for re in [re_en_date_md(), re_iso_date()] {
+        rest = re.replace_all(&rest, " ").to_string();
+    }
+    let project = find_matching_project(lower, projects);
+    let project_code = project.map(|p| p.project.code.to_lowercase());
+    let query: Vec<String> = rest
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|t| is_number(t) || (t.chars().count() >= 2 && !PLAN_MATCH_STOPWORDS.contains(t)))
+        .filter(|t| project_code.as_deref() != Some(*t))
+        .map(str::to_string)
+        .collect();
+
+    let mut best: Option<(usize, &PlanItem)> = None;
+    for plan in plans {
+        let title = plan.title.to_lowercase();
+        let full_title = !title.is_empty() && contains_token_bounded(lower, &title);
+        let words: HashSet<&str> = title.split(|c: char| !c.is_alphanumeric()).collect();
+        let hits: Vec<&String> = query.iter().filter(|q| words.contains(q.as_str())).collect();
+        let date_ok = wanted_date.map(|d| plan.date == d).unwrap_or(true);
+        // "Article 2" must never pick "Article 1", so every number in the prompt has to match.
+        let numbers_ok = query.iter().all(|q| !is_number(q) || words.contains(q.as_str()));
+        if !full_title
+            && (!date_ok || !numbers_ok || hits.is_empty() || hits.len() * 2 < query.len())
+        {
+            continue;
+        }
+        let mut score: usize = hits.iter().map(|h| h.chars().count()).sum();
+        if full_title {
+            score += 1000 + title.chars().count();
+        }
+        if wanted_date.is_some() && date_ok {
+            score += 500;
+        }
+        if project.map(|p| plan.project_id == Some(p.project.id)).unwrap_or(false) {
+            score += 3;
+        }
+        if best.map(|(bs, _)| score > bs).unwrap_or(true) {
+            best = Some((score, plan));
+        }
+    }
+    best.map(|(_, plan)| plan)
+}
 
 async fn handle_plan_status_or_delete(
     pool: &SqlitePool,
     raw: &str,
     lower: &str,
+    anchor: NaiveDate,
     plans: &[PlanItem],
     projects: &[ProjectOverview],
 ) -> Result<AgentResponse, sqlx::Error> {
-    let is_delete = contains_any(lower, &["delete", "remove", "cancel"]);
+    let is_delete = match re_leading_change().find(lower) {
+        Some(m) => has_word(m.as_str(), &["delete", "remove", "cancel"]),
+        None => has_word(lower, &["delete", "remove", "cancel"]),
+    };
     let target_status = if lower.contains("in progress") {
         GoalStatus::InProgress
-    } else if lower.contains("planned") {
+    } else if has_word(lower, &["planned"]) {
         GoalStatus::Planned
     } else {
         GoalStatus::Done
     };
 
-    let mut best: Option<(usize, &PlanItem)> = None;
-    for plan in plans {
-        let p_low = plan.title.to_lowercase();
-        let mut score = 0usize;
-        if !p_low.is_empty() && lower.contains(&p_low) {
-            score += 100;
-        }
-        for tok in p_low.split_whitespace() {
-            if tok.chars().count() >= 2
-                && !PLAN_MATCH_STOPWORDS.contains(&tok)
-                && lower.contains(tok)
-            {
-                score += tok.chars().count();
-            }
-        }
-        if score > 0 && best.map(|(bs, _)| score > bs).unwrap_or(true) {
-            best = Some((score, plan));
-        }
-    }
-
-    let Some((_, matched)) = best else {
+    let Some(matched) = find_target_plan(raw, lower, anchor, plans, projects) else {
         return Ok(AgentResponse {
             reply: format!(
                 "Could not find a task matching \"{}\". Try including key words from the task title (e.g., `Mark MVP Internal Demo as done`).",
@@ -1970,26 +2266,8 @@ fn handle_free_slot_recommendation(
     anchor: NaiveDate,
     all_plans: &[PlanItem],
 ) -> Result<AgentResponse, sqlx::Error> {
-    let target_year = if lower.contains("2026") {
-        HACKMAS_YEAR
-    } else if extract_month(lower).is_some() {
-        TARGET_YEAR
-    } else {
-        anchor.year()
-    };
-    let month = extract_month(lower)
-        .or_else(|| {
-            if lower.contains("next month") {
-                Some(if anchor.month() == 12 {
-                    1
-                } else {
-                    anchor.month() + 1
-                })
-            } else {
-                Some(anchor.month())
-            }
-        })
-        .unwrap_or(1);
+    let (target_year, month) =
+        resolve_month(lower, anchor).unwrap_or((anchor.year(), anchor.month()));
 
     let meta = get_month_meta(target_year, month).unwrap();
     let holidays: HashSet<NaiveDate> = holidays_for_year_month(target_year, month)
@@ -2080,26 +2358,17 @@ fn handle_free_slot_recommendation(
 
 fn handle_holiday_query(_raw: &str, lower: &str, anchor: NaiveDate) -> AgentResponse {
     let all_year = contains_any(lower, &["all holidays", "2027 holidays", "full year"]);
-    let month = if all_year { None } else { extract_month(lower) };
-    let target_year = if lower.contains("2026") {
-        HACKMAS_YEAR
-    } else if month.is_some() || all_year {
-        TARGET_YEAR
+    let scope = if all_year {
+        None
     } else {
-        anchor.year()
+        resolve_month(lower, anchor)
     };
+    let month = scope.map(|(_, m)| m);
+    let target_year = scope.map(|(y, _)| y).unwrap_or(TARGET_YEAR);
 
-    let holidays = match month {
-        Some(m) => holidays_for_year_month(target_year, m),
-        None if all_year => korean_holidays_2027(),
-        None => {
-            let m_holidays = holidays_for_year_month(target_year, anchor.month());
-            if m_holidays.is_empty() {
-                korean_holidays_2027()
-            } else {
-                m_holidays
-            }
-        }
+    let holidays = match scope {
+        Some((y, m)) => holidays_for_year_month(y, m),
+        None => korean_holidays_2027(),
     };
 
     let focus_year = holidays.first().map(|h| h.date.year()).unwrap_or(target_year);
@@ -2378,35 +2647,13 @@ fn handle_calendar_query_or_nav(
         };
     }
 
-    let target_year = if lower.contains("2026") || lower.contains("hack-mas") {
-        HACKMAS_YEAR
-    } else if extract_month(lower).is_some() {
-        TARGET_YEAR
-    } else {
-        anchor.year()
-    };
-
-    let month = extract_month(lower)
-        .or_else(|| {
-            if lower.contains("hack-mas") {
-                Some(12)
-            } else if lower.contains("next month") {
-                Some(if anchor.month() == 12 {
-                    1
-                } else {
-                    anchor.month() + 1
-                })
-            } else if lower.contains("prev month") || lower.contains("previous month") {
-                Some(if anchor.month() == 1 {
-                    12
-                } else {
-                    anchor.month() - 1
-                })
-            } else {
-                Some(anchor.month())
-            }
-        })
-        .unwrap_or(1);
+    let (target_year, month) = resolve_month(lower, anchor).unwrap_or_else(|| {
+        if lower.contains("hack-mas") {
+            (HACKMAS_YEAR, 12)
+        } else {
+            (anchor.year(), anchor.month())
+        }
+    });
 
     let month_plans: Vec<&PlanItem> = all_plans
         .iter()
@@ -2471,6 +2718,8 @@ fn shared_llm_http_client() -> Option<&'static reqwest::Client> {
         .get_or_init(|| {
             reqwest::Client::builder()
                 .timeout(StdDuration::from_secs(12))
+                // Never forward the API key header to another host.
+                .redirect(reqwest::redirect::Policy::none())
                 .build()
                 .ok()
         })
@@ -2552,7 +2801,7 @@ async fn try_hybrid_llm_assist(
 
     if let Some(key) = gemini_key {
         let model =
-            std::env::var("GEMINI_MODEL").unwrap_or_else(|_| "gemini-2.5-flash".to_string());
+            std::env::var("GEMINI_MODEL").unwrap_or_else(|_| DEFAULT_GEMINI_MODEL.to_string());
         let url = format!(
             "https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent",
             model
@@ -2570,10 +2819,13 @@ async fn try_hybrid_llm_assist(
         {
             Ok(res) if res.status().is_success() => {
                 let val: serde_json::Value = res.json().await.ok()?;
-                return val["candidates"][0]["content"]["parts"][0]["text"]
-                    .as_str()
-                    .map(|s| s.trim().to_string())
-                    .filter(|s| !s.is_empty());
+                let parts = val["candidates"][0]["content"]["parts"].as_array()?;
+                let text: String = parts
+                    .iter()
+                    .filter(|p| p["thought"] != true)
+                    .filter_map(|p| p["text"].as_str())
+                    .collect();
+                return Some(text.trim().to_string()).filter(|s| !s.is_empty());
             }
             Ok(res) => {
                 tracing::warn!("Gemini hybrid LLM error: status={}", res.status());
@@ -2589,15 +2841,14 @@ async fn try_hybrid_llm_assist(
     if let Some(key) = openai_key {
         let base_url = std::env::var("OPENAI_BASE_URL")
             .unwrap_or_else(|_| "https://api.openai.com/v1".to_string());
-        let model = std::env::var("OPENAI_MODEL").unwrap_or_else(|_| "gpt-4o-mini".to_string());
+        let model = std::env::var("OPENAI_MODEL").unwrap_or_else(|_| DEFAULT_OPENAI_MODEL.to_string());
         let url = format!("{}/chat/completions", base_url.trim_end_matches('/'));
         let body = json!({
             "model": model,
             "messages": [
                 { "role": "system", "content": system_context },
                 { "role": "user", "content": prompt }
-            ],
-            "temperature": 0.4
+            ]
         });
         match client.post(url).bearer_auth(key).json(&body).send().await {
             Ok(res) if res.status().is_success() => {
@@ -2745,5 +2996,222 @@ mod tests {
         let (freq, count) = detect_recurrence("add weekly standup 4 times starting jan 5");
         assert_eq!(freq, RepeatFrequency::Weekly);
         assert_eq!(count, Some(4));
+    }
+
+    fn day(y: i32, m: u32, d: u32) -> NaiveDate {
+        NaiveDate::from_ymd_opt(y, m, d).unwrap()
+    }
+
+    #[test]
+    fn titles_keep_ordinary_words_and_apostrophes() {
+        for (prompt, expected) in [
+            ("Add Onboarding for new hires on March 3", "Onboarding for new hires"),
+            ("Add task: Ship new pricing page on March 3", "Ship new pricing page"),
+            ("Add Fix low light mode on March 3", "Fix low light mode"),
+            ("Add high priority task Tax filing on March 3", "Tax filing"),
+            ("Add dinner at Mom's and Dad's house on March 3", "dinner at Mom's and Dad's house"),
+            ("Add task \"Mom's birthday\" on March 3", "Mom's birthday"),
+            ("Add standup every Monday 4 times", "standup"),
+            ("Add retro every 2 weeks 3 times starting Jan 5", "retro"),
+            ("Add task Fix the 'broken' build on March 3", "Fix the 'broken' build"),
+            ("Add milestone called \"Beta freeze\" on March 3", "Beta freeze"),
+            ("Add task Review budget for current project on April 2", "Review budget"),
+            ("Add no project task Call Mum on May 1", "Call Mum"),
+            ("Add", DEFAULT_TASK_TITLE),
+        ] {
+            assert_eq!(clean_plan_title(prompt, None), expected, "{prompt}");
+        }
+    }
+
+    #[test]
+    fn holidays_and_weekdays_resolve_to_the_right_day() {
+        let dec = day(2026, 12, 30); // Wednesday
+        let jan = day(2027, 1, 10); // Sunday
+        for (prompt, anchor, expected) in [
+            ("Add family dinner on Lunar New Year", jan, day(2027, 2, 7)),
+            ("Add party on New Year's Eve", dec, day(2026, 12, 31)),
+            ("Add brunch on New Year's Day", dec, day(2027, 1, 1)),
+            ("Add gift swap on Christmas", dec, day(2026, 12, 25)),
+            ("Add gift swap on Christmas", jan, day(2027, 12, 25)),
+            ("Add gift swap on Christmas 2026", jan, day(2026, 12, 25)),
+            ("Add review on Friday", dec, day(2027, 1, 1)),
+            ("Add review next Friday", jan, day(2027, 1, 15)),
+        ] {
+            assert_eq!(parse_date_from_text(prompt, anchor), Some(expected), "{prompt}");
+        }
+    }
+
+    #[test]
+    fn months_cross_the_year_boundary() {
+        let dec = day(2026, 12, 30);
+        let jan = day(2027, 1, 10);
+        assert_eq!(resolve_month("show next month", dec), Some((2027, 1)));
+        assert_eq!(resolve_month("show previous month", jan), Some((2026, 12)));
+        assert_eq!(resolve_month("show next month", day(2027, 12, 5)), Some((2027, 12)));
+        assert_eq!(resolve_month("show previous month", dec), Some((2026, 12)));
+        assert_eq!(resolve_month("december schedule", dec), Some((2026, 12)));
+        assert_eq!(resolve_month("december schedule", jan), Some((2027, 12)));
+        assert_eq!(resolve_month("free weekdays in march 2026", jan), Some((2026, 12)));
+    }
+
+    #[test]
+    fn keywords_match_whole_words_only() {
+        assert_eq!(detect_priority("review workflow highlights"), Priority::Medium);
+        assert_eq!(detect_priority("low priority release notes"), Priority::Low);
+        assert_eq!(detect_category("they rebuilt the latest suite"), "Dev");
+        assert_eq!(detect_category("personal suitcase"), "Personal");
+        assert_eq!(detect_category("reading list"), "Study");
+        assert_eq!(detect_color("create project shared notes"), "#38bdf8");
+        assert!(!is_help_prompt("they shipped it"));
+        assert!(!is_batch_shift_prompt("remove 3 day workshop"));
+        assert!(!is_batch_shift_prompt("add push notifications in 3 days"));
+        assert!(!is_search_prompt("mark user research as done"));
+        assert!(!is_goal_mutation_prompt("q1 setup review"));
+        assert!(!is_create_plan_prompt("Show schedule for March", "show schedule for march"));
+        assert!(!is_create_plan_prompt("March 5", "march 5"));
+        assert!(!is_create_plan_prompt("Go to March 5", "go to march 5"));
+    }
+
+    #[test]
+    fn numbered_titles_stay_importable() {
+        let long = "x".repeat(200);
+        let title = numbered_title(&long, 0, 24);
+        assert_eq!(title.chars().count(), 200);
+        assert!(title.ends_with(" (1/24)"));
+        assert_eq!(numbered_title("Standup", 1, 4), "Standup (2/4)");
+        assert_eq!(numbered_title("Standup", 0, 1), "Standup");
+    }
+
+    #[test]
+    fn recurrence_intervals_are_not_counts() {
+        assert_eq!(
+            detect_recurrence("add retro every 2 weeks 3 times"),
+            (RepeatFrequency::Biweekly, Some(3))
+        );
+        assert_eq!(
+            detect_recurrence("add retro every other week"),
+            (RepeatFrequency::Biweekly, None)
+        );
+        assert_eq!(
+            detect_recurrence("add standup every monday 4 times"),
+            (RepeatFrequency::Weekly, Some(4))
+        );
+    }
+
+    async fn ask(pool: &SqlitePool, prompt: &str, date: NaiveDate) -> AgentResponse {
+        process_prompt(
+            pool,
+            AgentRequest {
+                prompt: prompt.into(),
+                selected_date: Some(date),
+                calendar_month: Some(date.month()),
+                selected_project_id: None,
+            },
+        )
+        .await
+        .unwrap()
+    }
+
+    #[tokio::test]
+    async fn change_verbs_win_and_never_touch_the_wrong_task() {
+        let pool = db::init_db("sqlite::memory:").await.unwrap();
+        let jan = day(2027, 1, 10);
+        ask(&pool, "Add task \"New search push plan\" on March 3", jan).await;
+        let done = ask(&pool, "Mark New search push plan as done", jan).await;
+        assert_eq!(done.intent, "update_plan_status");
+        assert!(done.cards[0].title.contains("New search push plan"));
+        let gone = ask(&pool, "Delete task New search push plan", jan).await;
+        assert_eq!(gone.intent, "delete_plan");
+        assert!(gone.reply.contains("New search push plan"));
+
+        let before = db::list_plans(&pool, &PlanFilter::default()).await.unwrap().len();
+        for prompt in [
+            "Delete project BSH",
+            "Delete the zebra crossing on the moon with a demo",
+            "Remove standup on March 29",
+        ] {
+            let res = ask(&pool, prompt, jan).await;
+            assert!(!res.mutated, "{prompt}: {}", res.reply);
+        }
+        let after = db::list_plans(&pool, &PlanFilter::default()).await.unwrap().len();
+        assert_eq!(before, after);
+    }
+
+    #[tokio::test]
+    async fn numbers_in_a_title_must_match() {
+        let pool = db::init_db("sqlite::memory:").await.unwrap();
+        let jan = day(2027, 1, 10);
+        for (prompt, title) in [
+            ("Mark Article 2 as done", "Article 2: Practical"),
+            ("Finish hack-mas Day 2", "hack-mas Day 2"),
+            ("Please delete the task Article 1", "Article 1 Draft"),
+        ] {
+            let res = ask(&pool, prompt, jan).await;
+            assert!(res.mutated && res.reply.contains(title), "{prompt}: {}", res.reply);
+        }
+        let res = ask(&pool, "Delete Article 3", jan).await;
+        assert!(!res.mutated, "{}", res.reply);
+    }
+
+    #[tokio::test]
+    async fn incomplete_or_impossible_requests_create_nothing() {
+        let pool = db::init_db("sqlite::memory:").await.unwrap();
+        let jan = day(2027, 1, 10);
+        for (prompt, intent) in [
+            ("Add", "create_plan_help"),
+            ("Add task", "create_plan_help"),
+            ("Add party on Feb 30", "invalid_date"),
+            ("Add party on 2027-02-30", "invalid_date"),
+            ("Add party on 2028-01-01", "invalid_date"),
+            ("search", "search_plans"),
+        ] {
+            let res = ask(&pool, prompt, jan).await;
+            assert_eq!((res.intent.as_str(), res.mutated), (intent, false), "{prompt}");
+        }
+        assert!(ask(&pool, "Add milestone on 2027-02-01", jan).await.mutated);
+    }
+
+    #[tokio::test]
+    async fn shifting_a_month_leaves_the_same_month_of_the_other_year_alone() {
+        let pool = db::init_db("sqlite::memory:").await.unwrap();
+        ask(&pool, "Add task Alpha on Dec 10, 2026", day(2026, 12, 10)).await;
+        ask(&pool, "Add task Omega on Dec 10, 2027", day(2027, 12, 10)).await;
+        ask(&pool, "Push all December plans back 3 days", day(2026, 12, 10)).await;
+        let plans = db::list_plans(&pool, &PlanFilter::default()).await.unwrap();
+        let date_of = |t: &str| plans.iter().find(|p| p.title == t).unwrap().date;
+        assert_eq!(date_of("Alpha"), day(2026, 12, 13));
+        assert_eq!(date_of("Omega"), day(2027, 12, 10));
+
+        let one = ask(&pool, "Move Omega 1 week earlier", day(2027, 12, 10)).await;
+        assert!(one.reply.contains("**1 task(s)**"), "{}", one.reply);
+    }
+
+    #[tokio::test]
+    async fn goal_titles_keep_their_words() {
+        let pool = db::init_db("sqlite::memory:").await.unwrap();
+        let jan = day(2027, 1, 10);
+        for (prompt, title) in [
+            ("Add goal Read 12 books for Q2", "Read 12 books"),
+            ("Add Q2 goal: Set up product planning", "Set up product planning"),
+            ("Create annual goal Publish annual report at 10%", "Publish annual report"),
+        ] {
+            let res = ask(&pool, prompt, jan).await;
+            assert_eq!(res.intent, "create_goal", "{prompt}");
+            assert_eq!(res.cards[0].title, title, "{prompt}");
+        }
+    }
+
+    #[tokio::test]
+    async fn project_names_keep_colors_and_drop_commands() {
+        let pool = db::init_db("sqlite::memory:").await.unwrap();
+        for (prompt, title) in [
+            ("Create new project Green Energy", "[GREE] Green Energy"),
+            ("Create a project called Atlas in purple from 2027-03-01 to 2027-06-30", "[ATLA] Atlas"),
+            ("Add project Event Planning (code EVT) for Q3", "[EVT] Event Planning"),
+        ] {
+            let res = ask(&pool, prompt, day(2027, 1, 10)).await;
+            assert_eq!(res.intent, "create_project", "{prompt}");
+            assert_eq!(res.cards[0].title, title, "{prompt}");
+        }
     }
 }
