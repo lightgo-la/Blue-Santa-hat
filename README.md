@@ -4,7 +4,7 @@ A winter project and calendar studio, written in Rust. You type what you want in
 
 Built for **hack-mas 2026** (Dec 30–31, 2026, presented by **jsmyn.labs** on Devfolio).
 
-**[Open the live demo](https://lightgo-la.github.io/Blue-Santa-hat/)**. It runs entirely in your browser and needs no sign-up.
+**[Open the live demo](https://lightgo-la.github.io/Blue-Santa-hat/)**. It runs entirely in your browser and needs no sign-up. Or watch the [two-minute demo video](https://github.com/lightgo-la/Blue-Santa-hat/releases/download/v0.3.0/blue-santa-hat-demo.mp4).
 
 ![Project hub with the winter scene](docs/screenshots/projects-hub.jpg)
 
